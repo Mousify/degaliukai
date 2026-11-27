@@ -236,9 +236,29 @@ function parseStationsFromPageHtml(
   }
 }
 
+let cachedDegalukaina: DegalukainaScraperResult | null = null;
+let lastDegalukainaTime = 0;
+const DEGALUKAINA_TTL = 15 * 60 * 1000; // 15 mins
+
 export async function scrapeDegalukaina(): Promise<DegalukainaScraperResult> {
   const startTime = Date.now();
   const baseUrl = 'https://degalukaina.lt';
+  const checkedAt = new Date().toISOString();
+
+  if (
+    cachedDegalukaina &&
+    cachedDegalukaina.stations.length > 0 &&
+    Date.now() - lastDegalukainaTime < DEGALUKAINA_TTL
+  ) {
+    return {
+      ...cachedDegalukaina,
+      status: {
+        ...cachedDegalukaina.status,
+        lastChecked: checkedAt,
+        latencyMs: Date.now() - startTime
+      }
+    };
+  }
 
   const sourceStatus: SourceStatus = {
     id: 'degalukaina-lt-crawler',
@@ -247,7 +267,7 @@ export async function scrapeDegalukaina(): Promise<DegalukainaScraperResult> {
     type: 'live_station',
     status: 'online',
     stationsCount: 0,
-    lastChecked: new Date().toISOString()
+    lastChecked: checkedAt
   };
 
   const reqHeaders = {
@@ -313,12 +333,29 @@ export async function scrapeDegalukaina(): Promise<DegalukainaScraperResult> {
     sourceStatus.latencyMs = Date.now() - startTime;
     sourceStatus.stationsCount = stationsList.length;
 
-    return {
+    const result: DegalukainaScraperResult = {
       prices: normalizedPrices,
       stations: stationsList,
       status: sourceStatus
     };
+
+    if (stationsList.length > 0) {
+      cachedDegalukaina = result;
+      lastDegalukainaTime = Date.now();
+    }
+
+    return result;
   } catch (err: any) {
+    if (cachedDegalukaina && cachedDegalukaina.stations.length > 0) {
+      return {
+        ...cachedDegalukaina,
+        status: {
+          ...cachedDegalukaina.status,
+          lastChecked: checkedAt,
+          latencyMs: Date.now() - startTime
+        }
+      };
+    }
     sourceStatus.status = 'degraded';
     sourceStatus.latencyMs = Date.now() - startTime;
     sourceStatus.errorMessage = err.message || 'Klaida nuskaitant Degalukaina.lt';

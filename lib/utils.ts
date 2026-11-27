@@ -138,7 +138,7 @@ export async function fetchWithRetry(
   options: RequestInit = {},
   retries = 1,
   backoffMs = 300,
-  timeoutMs = 6000
+  timeoutMs = 10000
 ): Promise<Response> {
   let attempt = 0;
   while (true) {

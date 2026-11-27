@@ -19,12 +19,32 @@ export interface Kurokainos24Result {
   status: SourceStatus;
 }
 
+let cachedKurokainos24: Kurokainos24Result | null = null;
+let lastKurokainos24Time = 0;
+const KUROKAINOS24_TTL = 30 * 60 * 1000; // 30 mins
+
 /**
  * Scrapes city averages and chain network statistics from kurokainos24.lt
  */
 export async function scrapeKurokainos24(): Promise<Kurokainos24Result> {
   const startTime = Date.now();
   const url = 'https://kurokainos24.lt';
+  const nowIso = new Date().toISOString();
+
+  if (
+    cachedKurokainos24 &&
+    cachedKurokainos24.cityAverages.length > 0 &&
+    Date.now() - lastKurokainos24Time < KUROKAINOS24_TTL
+  ) {
+    return {
+      ...cachedKurokainos24,
+      status: {
+        ...cachedKurokainos24.status,
+        lastChecked: nowIso,
+        latencyMs: Date.now() - startTime
+      }
+    };
+  }
 
   const sourceStatus: SourceStatus = {
     id: 'kurokainos24-scraper',
@@ -33,21 +53,30 @@ export async function scrapeKurokainos24(): Promise<Kurokainos24Result> {
     type: 'cross_check',
     status: 'online',
     stationsCount: 0,
-    lastChecked: new Date().toISOString()
+    lastChecked: nowIso
   };
 
   try {
-    const res = await fetchWithRetry(url, {
-      headers: {
-        'User-Agent':
-          'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36'
+    const res = await fetchWithRetry(
+      url,
+      {
+        headers: {
+          'User-Agent':
+            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36'
+        },
+        next: { revalidate: 1800 }
       },
-      next: { revalidate: 1800 }
-    });
+      1,
+      400,
+      15000 // kurokainos24.lt often takes 5-9s to respond
+    );
 
     sourceStatus.latencyMs = Date.now() - startTime;
 
     if (!res.ok) {
+      if (cachedKurokainos24 && cachedKurokainos24.cityAverages.length > 0) {
+        return cachedKurokainos24;
+      }
       sourceStatus.status = 'degraded';
       sourceStatus.errorMessage = `HTTP ${res.status}`;
       return { cityAverages: [], networkAverages: [], status: sourceStatus };
@@ -143,12 +172,29 @@ export async function scrapeKurokainos24(): Promise<Kurokainos24Result> {
 
     sourceStatus.stationsCount = cityAverages.reduce((acc, c) => acc + c.stationsCount, 0);
 
-    return {
+    const result: Kurokainos24Result = {
       cityAverages,
       networkAverages,
       status: sourceStatus
     };
+
+    if (cityAverages.length > 0 || networkAverages.length > 0) {
+      cachedKurokainos24 = result;
+      lastKurokainos24Time = Date.now();
+    }
+
+    return result;
   } catch (err: any) {
+    if (cachedKurokainos24 && cachedKurokainos24.cityAverages.length > 0) {
+      return {
+        ...cachedKurokainos24,
+        status: {
+          ...cachedKurokainos24.status,
+          lastChecked: nowIso,
+          latencyMs: Date.now() - startTime
+        }
+      };
+    }
     sourceStatus.status = 'degraded';
     sourceStatus.latencyMs = Date.now() - startTime;
     sourceStatus.errorMessage = err.message || 'Klaida nuskaitant kurokainos24.lt';

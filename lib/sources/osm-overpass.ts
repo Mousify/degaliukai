@@ -25,6 +25,7 @@ const OSM_CACHE_TTL = 60 * 60 * 1000; // 1 hour
 const OVERPASS_MIRRORS = [
   'https://overpass.kumi.systems/api/interpreter',
   'https://overpass-api.de/api/interpreter',
+  'https://lz4.overpass-api.de/api/interpreter',
   'https://maps.mail.ru/osm/tools/overpass/api/interpreter'
 ];
 
@@ -53,28 +54,29 @@ export async function fetchOsmOverpassStations(): Promise<OsmOverpassResult> {
     };
   }
 
-  const query = `[out:json][timeout:8];node["amenity"="fuel"](53.8,20.9,56.5,26.9);out 450;`;
+  const query = `[out:json][timeout:6];node["amenity"="fuel"](53.8,20.9,56.5,26.9);out 450;`;
 
-  for (const mirror of OVERPASS_MIRRORS) {
-    try {
-      const url = `${mirror}?data=${encodeURIComponent(query)}`;
-      const res = await fetchWithRetry(
-        url,
-        {
-          headers: {
-            'User-Agent': 'DegalaiApp/1.0 (+https://degalai.lt)'
+  try {
+    const stations = await Promise.any(
+      OVERPASS_MIRRORS.map(async (mirror) => {
+        const url = `${mirror}?data=${encodeURIComponent(query)}`;
+        const res = await fetchWithRetry(
+          url,
+          {
+            headers: {
+              'User-Agent': 'DegalaiApp/1.0 (+https://degalai.lt)'
+            },
+            next: { revalidate: 3600 }
           },
-          next: { revalidate: 3600 }
-        },
-        1,
-        150,
-        3500 // 3.5s timeout per mirror
-      );
+          0,
+          0,
+          4500 // Race all mirrors concurrently with 4.5s cap
+        );
 
-      if (res.ok) {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const json = await res.json();
         const elements = json.elements || [];
-        const stations: OsmOverpassStation[] = [];
+        const parsed: OsmOverpassStation[] = [];
 
         for (const el of elements) {
           if (el.type === 'node' && el.lat && el.lon) {
@@ -93,7 +95,7 @@ export async function fetchOsmOverpassStations(): Promise<OsmOverpassResult> {
             if (tags['toilets'] === 'yes') amenities.push('wc');
             if (tags['opening_hours'] === '24/7') amenities.push('24_hours');
 
-            stations.push({
+            parsed.push({
               id: `osm-${el.id}`,
               name,
               brand,
@@ -106,28 +108,31 @@ export async function fetchOsmOverpassStations(): Promise<OsmOverpassResult> {
           }
         }
 
-        if (stations.length > 0) {
-          cachedOsmStations = stations;
-          lastOsmFetchTime = Date.now();
-          return {
-            stations,
-            status: {
-              id: 'osm-overpass',
-              name: 'OpenStreetMap Overpass API',
-              description: 'Atviras Lietuvos degalinių vietovių ir infrastruktūros registras',
-              type: 'supplementary',
-              status: 'online',
-              stationsCount: stations.length,
-              lastChecked: nowIso,
-              lastSuccess: nowIso,
-              latencyMs: Date.now() - startTime
-            }
-          };
+        if (parsed.length === 0) throw new Error('Empty Overpass response');
+        return parsed;
+      })
+    );
+
+    if (stations.length > 0) {
+      cachedOsmStations = stations;
+      lastOsmFetchTime = Date.now();
+      return {
+        stations,
+        status: {
+          id: 'osm-overpass',
+          name: 'OpenStreetMap Overpass API',
+          description: 'Atviras Lietuvos degalinių vietovių ir infrastruktūros registras',
+          type: 'supplementary',
+          status: 'online',
+          stationsCount: stations.length,
+          lastChecked: nowIso,
+          lastSuccess: nowIso,
+          latencyMs: Date.now() - startTime
         }
-      }
-    } catch {
-      // Continue to next mirror or fallback
+      };
     }
+  } catch {
+    // All mirrors failed/timed out, fall back to bundled seed
   }
 
   // Fallback to bundled OSM seed stations so the app stays 100% online
