@@ -646,21 +646,8 @@ export default function HomePage() {
         <section className="pt-8 border-t border-slate-200 dark:border-slate-800/80 space-y-6">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
             {/* 30-Day Trends Chart */}
-            <div className="lg:col-span-8 bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-7 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
-              <div>
-                <div className="flex items-center justify-between mb-4">
-                  <div>
-                    <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                      <TrendingUp className="w-5 h-5 text-emerald-500" />
-                      30 Dienų Nacionalinė Kainų Dinamika
-                    </h3>
-                    <p className="text-xs text-slate-400 mt-0.5">
-                      Vidutinių benzino, dyzelino ir LPG kainų kaita Lietuvos degalinėse
-                    </p>
-                  </div>
-                </div>
-                <NationalTrendChart trends={trends} nationalAverages={data?.nationalAverages || ({} as any)} />
-              </div>
+            <div className="lg:col-span-8">
+              <NationalTrendChart trends={trends} nationalAverages={data?.nationalAverages || ({} as any)} />
             </div>
 
             {/* Trip Fuel Planner Feature Callout */}
