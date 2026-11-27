@@ -31,6 +31,152 @@ let cachedNews: Article[] | null = null;
 let lastNewsFetch = 0;
 const NEWS_CACHE_TTL = 30 * 60 * 1000; // 30 mins
 
+const FUEL_KEYWORDS_REGEX =
+  /(degal|kuro\b|kuras\b|kurą\b|benzin|dyzel|dujų|dujos|lpg\b|naft|brent|opec|akciz|circle k|neste|viada|orlen|saurida|jozita|baltic petroleum|emsi|elektromobil|krovimo stot|įkrovimo stot|biodegal|hvo\b)/i;
+
+function isFuelRelated(text: string): boolean {
+  return FUEL_KEYWORDS_REGEX.test(text);
+}
+
+function inferCategory(text: string): {
+  category: Article['category'];
+  categoryLabel: string;
+  categoryColor: string;
+} {
+  const lower = text.toLowerCase();
+  if (/(elektromobil|krovimo|įkrovimo|\bev\b|ignitis on|enefit)/i.test(lower)) {
+    return {
+      category: 'ev',
+      categoryLabel: 'Elektromobiliai',
+      categoryColor: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20',
+    };
+  }
+  if (/(akciz|įstatym|mokest|co2|tarif|vyriausyb|ministerij|seim)/i.test(lower)) {
+    return {
+      category: 'law',
+      categoryLabel: 'Teisės aktai',
+      categoryColor: 'bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20',
+    };
+  }
+  if (/(lea\b|agentūr|analiz|tyrim|prognoz|didmenin|naftos|brent)/i.test(lower)) {
+    return {
+      category: 'analysis',
+      categoryLabel: 'Rinkos analizė',
+      categoryColor: 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20',
+    };
+  }
+  return {
+    category: 'trends',
+    categoryLabel: 'Degalų naujienos',
+    categoryColor: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20',
+  };
+}
+
+function decodeHtmlEntities(str: string): string {
+  return str
+    .replace(/&amp;/g, '&')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&nbsp;/g, ' ');
+}
+
+function parseRssItems(
+  xml: string,
+  defaultSource: string,
+  nowIso: string,
+  maxItems: number
+): Article[] {
+  const results: Article[] = [];
+  const items = [...xml.matchAll(/<item>([\s\S]*?)<\/item>/gi)];
+
+  for (let i = 0; i < items.length && results.length < maxItems; i++) {
+    const itemXml = items[i][1];
+    const titleMatch =
+      itemXml.match(/<title><!\[CDATA\[([\s\S]*?)\]\]><\/title>/i) ||
+      itemXml.match(/<title>([\s\S]*?)<\/title>/i);
+    const linkMatch = itemXml.match(/<link>([\s\S]*?)<\/link>/i);
+    const pubDateMatch = itemXml.match(/<pubDate>([\s\S]*?)<\/pubDate>/i);
+    const descMatch =
+      itemXml.match(/<description><!\[CDATA\[([\s\S]*?)\]\]><\/description>/i) ||
+      itemXml.match(/<description>([\s\S]*?)<\/description>/i);
+    const sourceTagMatch = itemXml.match(/<source[^>]*>([\s\S]*?)<\/source>/i);
+
+    if (!titleMatch?.[1]) continue;
+
+    let rawTitle = decodeHtmlEntities(titleMatch[1].trim());
+    const rawDesc = descMatch?.[1]
+      ? decodeHtmlEntities(descMatch[1].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim())
+      : '';
+
+    // Strict fuel-only relevance filter!
+    if (!isFuelRelated(`${rawTitle} ${rawDesc}`)) {
+      continue;
+    }
+
+    let sourceName = sourceTagMatch?.[1] ? decodeHtmlEntities(sourceTagMatch[1].trim()) : defaultSource;
+    // Google News appends " - Publisher" to titles
+    const dashIdx = rawTitle.lastIndexOf(' - ');
+    if (dashIdx > 20) {
+      if (defaultSource === 'Google News LT') {
+        sourceName = rawTitle.slice(dashIdx + 3).trim();
+      }
+      rawTitle = rawTitle.slice(0, dashIdx).trim();
+    }
+
+    const link = linkMatch ? linkMatch[1].trim() : '';
+    let pubDate = nowIso;
+    if (pubDateMatch?.[1]) {
+      const parsed = new Date(pubDateMatch[1].trim());
+      if (!Number.isNaN(parsed.getTime())) pubDate = parsed.toISOString();
+    }
+
+    const cat = inferCategory(`${rawTitle} ${rawDesc}`);
+    const slug = `fuel-${i}-${rawTitle
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '')
+      .slice(0, 40)}`;
+
+    const summaryText =
+      rawDesc && rawDesc.length > 25 && !rawDesc.startsWith('http')
+        ? rawDesc.slice(0, 220) + (rawDesc.length > 220 ? '...' : '')
+        : `Naujausia informacija apie degalų kainas ir kuro rinką Lietuvoje (šaltinis: ${sourceName}).`;
+
+    results.push({
+      id: slug,
+      title: rawTitle,
+      slug,
+      summary: summaryText,
+      category: cat.category,
+      categoryLabel: cat.categoryLabel,
+      categoryColor: cat.categoryColor,
+      publishedAt: pubDate,
+      uploadedAt: nowIso,
+      foundAt: nowIso,
+      readTime: '2 min.',
+      author: sourceName,
+      source: sourceName,
+      sourceUrl: link,
+      isFeatured: false,
+      tags: ['Degalai', 'Kuro kainos', 'Lietuva', sourceName],
+      keyTakeaways: [
+        `Šaltinis: ${sourceName} — tiesiogiai atrinkta pagal degalų ir energetikos tematiką.`,
+        'Naujiena automatiškai tikrinama ir atnaujinama kas 30 minučių.',
+        'Pilną straipsnį galite perskaityti paspaudę nuorodą į pirminį šaltinį.'
+      ],
+      content: [
+        rawTitle,
+        summaryText,
+        `Straipsnis paskelbtas ${new Date(pubDate).toLocaleDateString('lt-LT')} portale ${sourceName}.`
+      ]
+    });
+  }
+
+  return results;
+}
+
 export async function fetchLiveNews(): Promise<NewsResult> {
   const now = new Date();
   const nowIso = now.toISOString();
@@ -45,75 +191,69 @@ export async function fetchLiveNews(): Promise<NewsResult> {
 
   const liveArticles: Article[] = [];
 
-  // 1. Fetch real-time live business & energy feed from 15min RSS
-  try {
-    const res = await fetchWithRetry(
-      'https://www.15min.lt/rss/naujiena/verslas',
+  // 1. Fetch dedicated Lithuanian fuel news from Google News RSS & filtered 15min business RSS
+  const [gnewsRes, min15Res] = await Promise.allSettled([
+    fetchWithRetry(
+      'https://news.google.com/rss/search?q=degal%C5%B3+kainos+OR+kuro+kainos+OR+benzinas+OR+dyzelinas+OR+degalin%C4%97s+when:14d&hl=lt&gl=LT&ceid=LT:lt',
       {
         headers: {
-          'User-Agent':
-            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36'
+          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
         },
         next: { revalidate: 1800 }
       },
       1,
-      150,
-      4000
-    );
+      200,
+      7000
+    ),
+    fetchWithRetry(
+      'https://www.15min.lt/rss/naujiena/verslas',
+      {
+        headers: {
+          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
+        },
+        next: { revalidate: 1800 }
+      },
+      1,
+      200,
+      6000
+    ),
+  ]);
 
-    if (res.ok) {
-      const xml = await res.text();
-      const items = [...xml.matchAll(/<item>([\s\S]*?)<\/item>/gi)];
-
-      for (let i = 0; i < Math.min(items.length, 6); i++) {
-        const itemXml = items[i][1];
-        const titleMatch =
-          itemXml.match(/<title><!\[CDATA\[(.*?)\]\]><\/title>/i) || itemXml.match(/<title>(.*?)<\/title>/i);
-        const linkMatch = itemXml.match(/<link>(.*?)<\/link>/i);
-        const pubDateMatch = itemXml.match(/<pubDate>(.*?)<\/pubDate>/i);
-
-        if (titleMatch && titleMatch[1]) {
-          const rawTitle = titleMatch[1].trim();
-          const link = linkMatch ? linkMatch[1].trim() : '';
-          const pubDate = pubDateMatch ? new Date(pubDateMatch[1]).toISOString() : nowIso;
-          const slug = `15min-${i}-${rawTitle.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 35)}`;
-
-          liveArticles.push({
-            id: slug,
-            title: rawTitle,
-            slug,
-            summary: `Naujausia tiesioginė verslo ir energetikos naujiena iš 15min.lt srauto. Įvykiai rinkose, makroekonomikos ir energetikos sektoriaus tendencijos.`,
-            category: 'trends',
-            categoryLabel: 'Gyvos rinkos',
-            categoryColor: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20',
-            publishedAt: pubDate,
-            uploadedAt: nowIso,
-            foundAt: nowIso,
-            readTime: '3 min.',
-            author: '15min Verslas / BNS',
-            source: '15min.lt Verslas',
-            sourceUrl: link,
-            isFeatured: i === 0,
-            tags: ['Rinka', 'Energetika', 'Lietuva', 'Ekonomika'],
-            keyTakeaways: [
-              'Tiesioginis naujienų srautas atnaujinamas realiu laiku kas 30 minučių.',
-              'Naujiena automatiškai indeksuota iš nacionalinio naujienų portalo.',
-              'Pilną tekstą galite skaityti pirminiame šaltinyje.'
-            ],
-            content: [
-              rawTitle,
-              `Ši informacija buvo automatiškai nuskaityta tiesiogiai iš 15min verslo naujienų RSS kanalo ${new Date(pubDate).toLocaleDateString('lt-LT')}.`,
-              'Degalai.lt stebi energetikos, transporto ir kuro rinkų pokyčius, kad vairuotojai turėtų naujausią informaciją apie kainų faktorius.'
-            ]
-          });
-        }
-      }
+  if (gnewsRes.status === 'fulfilled' && gnewsRes.value.ok) {
+    try {
+      const xml = await gnewsRes.value.text();
+      liveArticles.push(...parseRssItems(xml, 'Google News LT', nowIso, 10));
+    } catch (e) {
+      console.warn('[News Scraper] Google News parse error:', e);
     }
-  } catch (err) {
-    console.warn('[News Scraper] 15min RSS fetch error:', err);
   }
 
-  // 2. High-value in-depth industry & regulatory articles (LEA, Ministry of Energy, Fuel Analysis)
+  if (min15Res.status === 'fulfilled' && min15Res.value.ok) {
+    try {
+      const xml = await min15Res.value.text();
+      liveArticles.push(...parseRssItems(xml, '15min.lt', nowIso, 5));
+    } catch (e) {
+      console.warn('[News Scraper] 15min parse error:', e);
+    }
+  }
+
+  // Deduplicate by normalized title
+  const seenTitles = new Set<string>();
+  const uniqueLive = liveArticles
+    .filter((a) => {
+      const key = a.title.toLowerCase().replace(/[^a-z0-9ąčęėįšųūž]/g, '').slice(0, 45);
+      if (seenTitles.has(key)) return false;
+      seenTitles.add(key);
+      return true;
+    })
+    .sort((a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime())
+    .slice(0, 10);
+
+  if (uniqueLive.length > 0) {
+    uniqueLive[0].isFeatured = true;
+  }
+
+  // 2. Curated Lithuanian fuel industry & regulatory briefings
   const industryArticles: Article[] = [
     {
       id: 'lea-kuro-kainu-savaitine-apzvalga',
@@ -130,7 +270,7 @@ export async function fetchLiveNews(): Promise<NewsResult> {
       author: 'Lietuvos energetikos agentūra (LEA)',
       source: 'LEA Oficiali Apžvalga (ena.lt)',
       sourceUrl: 'https://www.ena.lt',
-      isFeatured: liveArticles.length === 0,
+      isFeatured: uniqueLive.length === 0,
       tags: ['LEA', 'Dyzelinas', 'Benzinas 95', 'Baltijos šalys', 'Kainų indeksas'],
       keyTakeaways: [
         'Dyzelino kaina Lietuvoje praėjusią savaitę vidutiniškai buvo 6–8 ct/l žemesnė nei Latvijoje.',
@@ -225,7 +365,7 @@ export async function fetchLiveNews(): Promise<NewsResult> {
     }
   ];
 
-  const combined = [...liveArticles, ...industryArticles];
+  const combined = [...uniqueLive, ...industryArticles];
   cachedNews = combined;
   lastNewsFetch = Date.now();
 
@@ -235,4 +375,3 @@ export async function fetchLiveNews(): Promise<NewsResult> {
     count: combined.length
   };
 }
-
