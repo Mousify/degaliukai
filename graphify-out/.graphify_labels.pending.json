@@ -1,9 +1,16 @@
 {
+  "2": "fetchWithRetry",
+  "5": "degalu-kaina-lt.ts",
+  "6": "price-estimator.ts",
   "7": "react",
   "8": "README.md",
   "9": "AGENTS.md",
+  "10": "news-scraper.ts",
   "11": "aggregate.ts",
-  "12": "SourceStatus",
+  "12": "types.ts",
   "14": "types.ts",
-  "17": "discounts-scraper.ts"
+  "15": "degalukaina-scraper.ts",
+  "16": "ev-stations.ts",
+  "17": "discounts-scraper.ts",
+  "18": "osm-overpass.ts"
 }

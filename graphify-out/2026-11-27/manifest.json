@@ -30,16 +30,16 @@
     "semantic_hash": "7c2e8898e898dc8514895d50aae2d8ab"
   },
   "app/page.tsx": {
-    "mtime": 1793563916.7553108,
-    "seen": 1793564114.0553746,
-    "ast_hash": "7281e79efb8263de8fe0bf72aa5d7ba3",
+    "mtime": 1795796329.9276567,
+    "seen": 1795796566.5174127,
+    "ast_hash": "72462ad6b0874f4336181ebb67ce3c75",
     "semantic_hash": ""
   },
   "app/statistika/page.tsx": {
-    "mtime": 1792886921.2652588,
-    "seen": 1792940698.2842515,
-    "ast_hash": "5b09b52bf3ef022a205095ca2f7a8266",
-    "semantic_hash": "5b09b52bf3ef022a205095ca2f7a8266"
+    "mtime": 1795796330.289214,
+    "seen": 1795796566.517414,
+    "ast_hash": "f992196c52c1a00f1a8e082ee77708d2",
+    "semantic_hash": ""
   },
   "components/Footer.tsx": {
     "mtime": 1792943673.2761097,
@@ -72,10 +72,10 @@
     "semantic_hash": ""
   },
   "components/NationalTrendChart.tsx": {
-    "mtime": 1792156116.94763,
-    "seen": 1792940698.2842615,
-    "ast_hash": "4874f4c2fbda8cfc92edc0dd46683ab6",
-    "semantic_hash": "4874f4c2fbda8cfc92edc0dd46683ab6"
+    "mtime": 1795796330.411354,
+    "seen": 1795796566.5174246,
+    "ast_hash": "1a5749907542e58e53ff2514620bfd96",
+    "semantic_hash": ""
   },
   "components/Navbar.tsx": {
     "mtime": 1792886833.336208,
@@ -126,9 +126,9 @@
     "semantic_hash": "dfa1f5f6a7037bf39dc510f30b180002"
   },
   "lib/aggregate.ts": {
-    "mtime": 1793563916.9640164,
-    "seen": 1793564114.0554085,
-    "ast_hash": "708dffd6a8e558f3a11b1f34e95e7c80",
+    "mtime": 1794058145.5877206,
+    "seen": 1795795795.5595837,
+    "ast_hash": "ad36a163d9da94acce1a9e07b4f2763c",
     "semantic_hash": ""
   },
   "lib/price-estimator.ts": {
@@ -351,6 +351,12 @@
     "mtime": 1793560973.3837469,
     "seen": 1793561865.4530234,
     "ast_hash": "f6dbcbe7b50f7e4c9e1b6b6aa9e0c9da",
+    "semantic_hash": ""
+  },
+  "app/api/eu-prices/route.ts": {
+    "mtime": 1795796329.7292018,
+    "seen": 1795796566.517395,
+    "ast_hash": "e4381144113f3fbb00d6377532b9825e",
     "semantic_hash": ""
   }
 }

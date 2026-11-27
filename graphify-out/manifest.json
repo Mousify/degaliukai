@@ -30,16 +30,16 @@
     "semantic_hash": "7c2e8898e898dc8514895d50aae2d8ab"
   },
   "app/page.tsx": {
-    "mtime": 1794058224.9810534,
-    "seen": 1795795795.5595508,
-    "ast_hash": "6bf15f12f69c0cb0684a0f8be710ce43",
+    "mtime": 1795796329.9276567,
+    "seen": 1795796566.5174127,
+    "ast_hash": "72462ad6b0874f4336181ebb67ce3c75",
     "semantic_hash": ""
   },
   "app/statistika/page.tsx": {
-    "mtime": 1792886921.2652588,
-    "seen": 1792940698.2842515,
-    "ast_hash": "5b09b52bf3ef022a205095ca2f7a8266",
-    "semantic_hash": "5b09b52bf3ef022a205095ca2f7a8266"
+    "mtime": 1795796330.289214,
+    "seen": 1795796566.517414,
+    "ast_hash": "f992196c52c1a00f1a8e082ee77708d2",
+    "semantic_hash": ""
   },
   "components/Footer.tsx": {
     "mtime": 1792943673.2761097,
@@ -72,10 +72,10 @@
     "semantic_hash": ""
   },
   "components/NationalTrendChart.tsx": {
-    "mtime": 1792156116.94763,
-    "seen": 1792940698.2842615,
-    "ast_hash": "4874f4c2fbda8cfc92edc0dd46683ab6",
-    "semantic_hash": "4874f4c2fbda8cfc92edc0dd46683ab6"
+    "mtime": 1795796330.411354,
+    "seen": 1795796566.5174246,
+    "ast_hash": "1a5749907542e58e53ff2514620bfd96",
+    "semantic_hash": ""
   },
   "components/Navbar.tsx": {
     "mtime": 1792886833.336208,
@@ -150,9 +150,9 @@
     "semantic_hash": "94b98f0d391aa8da5c8bd35432677fec"
   },
   "lib/sources/degalukaina-scraper.ts": {
-    "mtime": 1792943775.719466,
-    "seen": 1792943854.1604273,
-    "ast_hash": "abdb840592db27c6d29a6f390109088a",
+    "mtime": 1795797059.0899813,
+    "seen": 1795797102.588127,
+    "ast_hash": "d291154720abac331e7dbb7431e5a453",
     "semantic_hash": ""
   },
   "lib/sources/degalukainos-api.ts": {
@@ -174,10 +174,10 @@
     "semantic_hash": "04076885903e6740f18dbf2dfe29603b"
   },
   "lib/sources/kurokainos24-scraper.ts": {
-    "mtime": 1792157476.9290938,
-    "seen": 1792940698.284289,
-    "ast_hash": "31b17531b017effba82c6743ba4883e5",
-    "semantic_hash": "31b17531b017effba82c6743ba4883e5"
+    "mtime": 1795797059.13709,
+    "seen": 1795797102.5881412,
+    "ast_hash": "6163b20550fc734ea7c7e60809618e7e",
+    "semantic_hash": ""
   },
   "lib/sources/openvan.ts": {
     "mtime": 1792155828.7692795,
@@ -186,9 +186,9 @@
     "semantic_hash": "c4a8ca8953a2ab3be4de46ae4116a32e"
   },
   "lib/sources/osm-overpass.ts": {
-    "mtime": 1793561754.2713487,
-    "seen": 1793561865.453022,
-    "ast_hash": "82fcbcc5eac723660bac74defd630f85",
+    "mtime": 1795797059.208283,
+    "seen": 1795797102.588147,
+    "ast_hash": "f2df46ea1d1e700befb237eb814725dd",
     "semantic_hash": ""
   },
   "lib/sources/saurida-official.ts": {
@@ -210,9 +210,9 @@
     "semantic_hash": ""
   },
   "lib/utils.ts": {
-    "mtime": 1793561754.7262895,
-    "seen": 1793561865.453034,
-    "ast_hash": "de41623bd41a654d8e8d7c4ca51798d5",
+    "mtime": 1795796990.1250286,
+    "seen": 1795797102.5881555,
+    "ast_hash": "a14463a1703f3da8fd3cf37c63869706",
     "semantic_hash": ""
   },
   "next.config.ts": {
@@ -351,6 +351,12 @@
     "mtime": 1793560973.3837469,
     "seen": 1793561865.4530234,
     "ast_hash": "f6dbcbe7b50f7e4c9e1b6b6aa9e0c9da",
+    "semantic_hash": ""
+  },
+  "app/api/eu-prices/route.ts": {
+    "mtime": 1795796329.7292018,
+    "seen": 1795796566.517395,
+    "ast_hash": "e4381144113f3fbb00d6377532b9825e",
     "semantic_hash": ""
   }
 }
