@@ -30,9 +30,9 @@
     "semantic_hash": "7c2e8898e898dc8514895d50aae2d8ab"
   },
   "app/page.tsx": {
-    "mtime": 1793563916.7553108,
-    "seen": 1793564114.0553746,
-    "ast_hash": "7281e79efb8263de8fe0bf72aa5d7ba3",
+    "mtime": 1794058224.9810534,
+    "seen": 1795795795.5595508,
+    "ast_hash": "6bf15f12f69c0cb0684a0f8be710ce43",
     "semantic_hash": ""
   },
   "app/statistika/page.tsx": {
@@ -126,9 +126,9 @@
     "semantic_hash": "dfa1f5f6a7037bf39dc510f30b180002"
   },
   "lib/aggregate.ts": {
-    "mtime": 1793563916.9640164,
-    "seen": 1793564114.0554085,
-    "ast_hash": "708dffd6a8e558f3a11b1f34e95e7c80",
+    "mtime": 1794058145.5877206,
+    "seen": 1795795795.5595837,
+    "ast_hash": "ad36a163d9da94acce1a9e07b4f2763c",
     "semantic_hash": ""
   },
   "lib/price-estimator.ts": {

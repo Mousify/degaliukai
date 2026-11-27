@@ -1,0 +1,356 @@
+{
+  "app/api/cron/route.ts": {
+    "mtime": 1792157535.985731,
+    "seen": 1792940698.284234,
+    "ast_hash": "fa3aa9211b89e44f4f9a9ac5ac9a36a7",
+    "semantic_hash": "fa3aa9211b89e44f4f9a9ac5ac9a36a7"
+  },
+  "app/api/national-trends/route.ts": {
+    "mtime": 1792156221.4259412,
+    "seen": 1792940698.2842417,
+    "ast_hash": "b26c3e6f72d8a2dd73a26e5ebab94c26",
+    "semantic_hash": "b26c3e6f72d8a2dd73a26e5ebab94c26"
+  },
+  "app/api/prices/route.ts": {
+    "mtime": 1792157529.0603034,
+    "seen": 1792940698.2842448,
+    "ast_hash": "b7863772890998fcf4e13c849c100ddd",
+    "semantic_hash": "b7863772890998fcf4e13c849c100ddd"
+  },
+  "app/api/stations/[id]/route.ts": {
+    "mtime": 1792156229.724639,
+    "seen": 1792940698.2842467,
+    "ast_hash": "080282a57da375e4b3361b08f6b23d1d",
+    "semantic_hash": "080282a57da375e4b3361b08f6b23d1d"
+  },
+  "app/layout.tsx": {
+    "mtime": 1792156124.9506502,
+    "seen": 1792940698.2842484,
+    "ast_hash": "7c2e8898e898dc8514895d50aae2d8ab",
+    "semantic_hash": "7c2e8898e898dc8514895d50aae2d8ab"
+  },
+  "app/page.tsx": {
+    "mtime": 1793563916.7553108,
+    "seen": 1793564114.0553746,
+    "ast_hash": "7281e79efb8263de8fe0bf72aa5d7ba3",
+    "semantic_hash": ""
+  },
+  "app/statistika/page.tsx": {
+    "mtime": 1792886921.2652588,
+    "seen": 1792940698.2842515,
+    "ast_hash": "5b09b52bf3ef022a205095ca2f7a8266",
+    "semantic_hash": "5b09b52bf3ef022a205095ca2f7a8266"
+  },
+  "components/Footer.tsx": {
+    "mtime": 1792943673.2761097,
+    "seen": 1792943854.1603935,
+    "ast_hash": "83ef86874a6735610c9b6cdd1de2d7e4",
+    "semantic_hash": ""
+  },
+  "components/FuelFilterBar.tsx": {
+    "mtime": 1793563916.875283,
+    "seen": 1793564114.0553818,
+    "ast_hash": "059ee30d02a9bb85c15b5d948383a65b",
+    "semantic_hash": ""
+  },
+  "components/HeroStats.tsx": {
+    "mtime": 1792156004.123133,
+    "seen": 1792940698.2842557,
+    "ast_hash": "9db942a73aa381673b951bfb31d6e0e1",
+    "semantic_hash": "9db942a73aa381673b951bfb31d6e0e1"
+  },
+  "components/LeafletMap.tsx": {
+    "mtime": 1792945042.3072166,
+    "seen": 1792945067.412504,
+    "ast_hash": "fa5a05a0a20223cbc74df4a959a1e9a8",
+    "semantic_hash": ""
+  },
+  "components/MapWrapper.tsx": {
+    "mtime": 1792944645.4140596,
+    "seen": 1792944836.9420967,
+    "ast_hash": "ac57c8cdfcd73d56f74cbbb906cf4891",
+    "semantic_hash": ""
+  },
+  "components/NationalTrendChart.tsx": {
+    "mtime": 1792156116.94763,
+    "seen": 1792940698.2842615,
+    "ast_hash": "4874f4c2fbda8cfc92edc0dd46683ab6",
+    "semantic_hash": "4874f4c2fbda8cfc92edc0dd46683ab6"
+  },
+  "components/Navbar.tsx": {
+    "mtime": 1792886833.336208,
+    "seen": 1792940698.284263,
+    "ast_hash": "d7fde5f8ad3978db9790e7e5de0e6da2",
+    "semantic_hash": "d7fde5f8ad3978db9790e7e5de0e6da2"
+  },
+  "components/SourceStatusModal.tsx": {
+    "mtime": 1792950771.832494,
+    "seen": 1793560391.4596722,
+    "ast_hash": "2d78b04d6231114c9b8beeadf4c9d5a3",
+    "semantic_hash": ""
+  },
+  "components/StationDetailModal.tsx": {
+    "mtime": 1792944781.0559275,
+    "seen": 1792944836.942104,
+    "ast_hash": "3ce797b55863a5e4fd2f8da8724f25a4",
+    "semantic_hash": ""
+  },
+  "components/StationList.tsx": {
+    "mtime": 1792944686.0792239,
+    "seen": 1792944836.9421055,
+    "ast_hash": "7fdadb6529fd9e6cd5ba7ddc28fa1fd9",
+    "semantic_hash": ""
+  },
+  "components/StationTable.tsx": {
+    "mtime": 1792156053.2269666,
+    "seen": 1792940698.2842693,
+    "ast_hash": "7c88971ae0a564e7e59f07bdc6cb5a1a",
+    "semantic_hash": "7c88971ae0a564e7e59f07bdc6cb5a1a"
+  },
+  "components/ThemeProvider.tsx": {
+    "mtime": 1792155948.0748696,
+    "seen": 1792940698.2842705,
+    "ast_hash": "27439e4b96a122718a69ad69bc7795d0",
+    "semantic_hash": "27439e4b96a122718a69ad69bc7795d0"
+  },
+  "components/ThemeToggle.tsx": {
+    "mtime": 1792155953.7335763,
+    "seen": 1792940698.2842722,
+    "ast_hash": "3eb0dcc649d5b184e345760b82d6ade3",
+    "semantic_hash": "3eb0dcc649d5b184e345760b82d6ade3"
+  },
+  "eslint.config.mjs": {
+    "mtime": 1792155509.3206034,
+    "seen": 1792940698.2842736,
+    "ast_hash": "dfa1f5f6a7037bf39dc510f30b180002",
+    "semantic_hash": "dfa1f5f6a7037bf39dc510f30b180002"
+  },
+  "lib/aggregate.ts": {
+    "mtime": 1793563916.9640164,
+    "seen": 1793564114.0554085,
+    "ast_hash": "708dffd6a8e558f3a11b1f34e95e7c80",
+    "semantic_hash": ""
+  },
+  "lib/price-estimator.ts": {
+    "mtime": 1792944795.3867316,
+    "seen": 1792944836.9421184,
+    "ast_hash": "d12505823c342af7eeb044a0d49bd527",
+    "semantic_hash": ""
+  },
+  "lib/sources/custom-feeds.ts": {
+    "mtime": 1792157951.6436124,
+    "seen": 1792940698.2842798,
+    "ast_hash": "65516554557edb56de3b064b2aace78e",
+    "semantic_hash": "65516554557edb56de3b064b2aace78e"
+  },
+  "lib/sources/degalu-kaina-lt.ts": {
+    "mtime": 1792415317.6681635,
+    "seen": 1792940698.284281,
+    "ast_hash": "94b98f0d391aa8da5c8bd35432677fec",
+    "semantic_hash": "94b98f0d391aa8da5c8bd35432677fec"
+  },
+  "lib/sources/degalukaina-scraper.ts": {
+    "mtime": 1792943775.719466,
+    "seen": 1792943854.1604273,
+    "ast_hash": "abdb840592db27c6d29a6f390109088a",
+    "semantic_hash": ""
+  },
+  "lib/sources/degalukainos-api.ts": {
+    "mtime": 1792335952.448972,
+    "seen": 1792940698.284284,
+    "ast_hash": "3f661b6e7c625f833b8b391f4d569281",
+    "semantic_hash": "3f661b6e7c625f833b8b391f4d569281"
+  },
+  "lib/sources/fuel-prices-eu-national.ts": {
+    "mtime": 1792155817.2143939,
+    "seen": 1792940698.2842855,
+    "ast_hash": "087b2876eedd0f1d95af088f7a5ac2b8",
+    "semantic_hash": "087b2876eedd0f1d95af088f7a5ac2b8"
+  },
+  "lib/sources/fuel-prices-eu.ts": {
+    "mtime": 1792155801.5792453,
+    "seen": 1792940698.284287,
+    "ast_hash": "04076885903e6740f18dbf2dfe29603b",
+    "semantic_hash": "04076885903e6740f18dbf2dfe29603b"
+  },
+  "lib/sources/kurokainos24-scraper.ts": {
+    "mtime": 1792157476.9290938,
+    "seen": 1792940698.284289,
+    "ast_hash": "31b17531b017effba82c6743ba4883e5",
+    "semantic_hash": "31b17531b017effba82c6743ba4883e5"
+  },
+  "lib/sources/openvan.ts": {
+    "mtime": 1792155828.7692795,
+    "seen": 1792940698.2842903,
+    "ast_hash": "c4a8ca8953a2ab3be4de46ae4116a32e",
+    "semantic_hash": "c4a8ca8953a2ab3be4de46ae4116a32e"
+  },
+  "lib/sources/osm-overpass.ts": {
+    "mtime": 1793561754.2713487,
+    "seen": 1793561865.453022,
+    "ast_hash": "82fcbcc5eac723660bac74defd630f85",
+    "semantic_hash": ""
+  },
+  "lib/sources/saurida-official.ts": {
+    "mtime": 1792335586.6303804,
+    "seen": 1792940698.2842968,
+    "ast_hash": "d2d4cd8a5b5883280cf0ef1fc15733bf",
+    "semantic_hash": "d2d4cd8a5b5883280cf0ef1fc15733bf"
+  },
+  "lib/sources/station-directory.ts": {
+    "mtime": 1792157422.8975437,
+    "seen": 1792940698.2842982,
+    "ast_hash": "5dbe36c6f3ad824f9bcd98d8e7103e4f",
+    "semantic_hash": "5dbe36c6f3ad824f9bcd98d8e7103e4f"
+  },
+  "lib/types.ts": {
+    "mtime": 1792945398.0551517,
+    "seen": 1792945490.8828187,
+    "ast_hash": "9ca5526736cdf5ad09f8420f1d1cbe32",
+    "semantic_hash": ""
+  },
+  "lib/utils.ts": {
+    "mtime": 1793561754.7262895,
+    "seen": 1793561865.453034,
+    "ast_hash": "de41623bd41a654d8e8d7c4ca51798d5",
+    "semantic_hash": ""
+  },
+  "next.config.ts": {
+    "mtime": 1792155518.3265834,
+    "seen": 1792940698.2843025,
+    "ast_hash": "59ace8843cd0f04a4328b2189aead87b",
+    "semantic_hash": "59ace8843cd0f04a4328b2189aead87b"
+  },
+  "package.json": {
+    "mtime": 1792157879.5271313,
+    "seen": 1792940698.284304,
+    "ast_hash": "2fabf9776d94096f0495a249338222a4",
+    "semantic_hash": "2fabf9776d94096f0495a249338222a4"
+  },
+  "scratch-test.js": {
+    "mtime": 1792155926.2915866,
+    "seen": 1792940698.2843053,
+    "ast_hash": "9c8ab2cef590885a7719a427e1981e23",
+    "semantic_hash": "9c8ab2cef590885a7719a427e1981e23"
+  },
+  "tsconfig.json": {
+    "mtime": 1792155518.3276074,
+    "seen": 1792940698.284307,
+    "ast_hash": "02fc19ad21338c2ab820a70136310db4",
+    "semantic_hash": "02fc19ad21338c2ab820a70136310db4"
+  },
+  "vercel.json": {
+    "mtime": 1792155917.6986978,
+    "seen": 1792940698.2843082,
+    "ast_hash": "7f64c47ae7117c9a965cb40a46d5d475",
+    "semantic_hash": "7f64c47ae7117c9a965cb40a46d5d475"
+  },
+  "verify-agg.js": {
+    "mtime": 1792157448.8663568,
+    "seen": 1792940698.2843106,
+    "ast_hash": "25bcbc8c6ef344b55c4c575bd88b05e0",
+    "semantic_hash": "25bcbc8c6ef344b55c4c575bd88b05e0"
+  },
+  "app/naujienos/page.tsx": {
+    "mtime": 1793561753.69525,
+    "seen": 1793561865.4529595,
+    "ast_hash": "8598ce3ccc203d5e930c3ae7d35f991a",
+    "semantic_hash": ""
+  },
+  "app/nuolaidos/page.tsx": {
+    "mtime": 1793561754.069409,
+    "seen": 1793561865.4529614,
+    "ast_hash": "8c212b394bad23c9b93c7e9bb7d2be34",
+    "semantic_hash": ""
+  },
+  "AGENTS.md": {
+    "mtime": 1792155628.2920275,
+    "seen": 1792942104.2019958,
+    "ast_hash": "c98dbebb744eadc1acc4b9f58bfe0f42",
+    "semantic_hash": ""
+  },
+  "README.md": {
+    "mtime": 1792155509.3005588,
+    "seen": 1792942104.2019973,
+    "ast_hash": "f15aaa42d5d299d091b1171097ea56ad",
+    "semantic_hash": ""
+  },
+  "public/file.svg": {
+    "mtime": 1792155509.4495463,
+    "seen": 1792942104.2019987,
+    "ast_hash": "d09f95206c3fa0bb9bd9fefabfd0ea71",
+    "semantic_hash": ""
+  },
+  "public/globe.svg": {
+    "mtime": 1792155509.458591,
+    "seen": 1792942104.2020001,
+    "ast_hash": "2aaafa6a49b6563925fe440891e32717",
+    "semantic_hash": ""
+  },
+  "public/next.svg": {
+    "mtime": 1792155509.4651031,
+    "seen": 1792942104.2020016,
+    "ast_hash": "8e061864f388b47f33a1c3780831193e",
+    "semantic_hash": ""
+  },
+  "public/vercel.svg": {
+    "mtime": 1792155509.4716141,
+    "seen": 1792942104.202003,
+    "ast_hash": "c0af2f507b369b085b35ef4bbe3bcf1e",
+    "semantic_hash": ""
+  },
+  "public/window.svg": {
+    "mtime": 1792155509.476614,
+    "seen": 1792942104.2020044,
+    "ast_hash": "a2760511c65806022ad20adf74370ff3",
+    "semantic_hash": ""
+  },
+  "components/TripFuelPlannerModal.tsx": {
+    "mtime": 1792944493.364197,
+    "seen": 1792944836.9421132,
+    "ast_hash": "918659ab44369528ce20083d07137cb5",
+    "semantic_hash": ""
+  },
+  "lib/sources/ev-stations.ts": {
+    "mtime": 1793561752.458243,
+    "seen": 1793561865.4530113,
+    "ast_hash": "5a6c2a4d98a55c79d27a7884a6d3be68",
+    "semantic_hash": ""
+  },
+  "app/api/discounts/route.ts": {
+    "mtime": 1793561752.798035,
+    "seen": 1793561865.452942,
+    "ast_hash": "476d29f157bb6667c8510ed43fa0c49b",
+    "semantic_hash": ""
+  },
+  "app/api/news/route.ts": {
+    "mtime": 1793561753.1088781,
+    "seen": 1793561865.4529495,
+    "ast_hash": "bb739834c0af445b50dd274644298072",
+    "semantic_hash": ""
+  },
+  "lib/sources/discounts-scraper.ts": {
+    "mtime": 1793561746.6907568,
+    "seen": 1793561865.4530077,
+    "ast_hash": "636f557dcbf0d9a991fd7adb366086d6",
+    "semantic_hash": ""
+  },
+  "lib/sources/ev-seed-data.json": {
+    "mtime": 1793560891.7960002,
+    "seen": 1793561865.4530094,
+    "ast_hash": "8a54d54b7ff850ad96240b4b26035b8a",
+    "semantic_hash": ""
+  },
+  "lib/sources/news-scraper.ts": {
+    "mtime": 1793561746.8412495,
+    "seen": 1793561865.4530187,
+    "ast_hash": "abe5c4e840f885ffd713b09ba8f60326",
+    "semantic_hash": ""
+  },
+  "lib/sources/osm-seed-data.json": {
+    "mtime": 1793560973.3837469,
+    "seen": 1793561865.4530234,
+    "ast_hash": "f6dbcbe7b50f7e4c9e1b6b6aa9e0c9da",
+    "semantic_hash": ""
+  }
+}
