@@ -6,7 +6,7 @@ export const revalidate = 1800; // 30 minutes
 export async function GET() {
   const nowIso = new Date().toISOString();
 
-  const [dsRes, pkRes] = await Promise.allSettled([
+  const [dsRes, pkRes, chainsRes, citiesRes] = await Promise.allSettled([
     fetchWithRetry(
       'https://degalusekimas.lt/api/stats',
       {
@@ -32,11 +32,39 @@ export async function GET() {
       1,
       250,
       7000
+    ),
+    fetchWithRetry(
+      'https://www.degalukainos.lt/api/chains',
+      {
+        headers: {
+          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
+          'Accept': 'application/json'
+        },
+        next: { revalidate: 3600 }
+      },
+      1,
+      250,
+      7000
+    ),
+    fetchWithRetry(
+      'https://www.degalukainos.lt/api/cities',
+      {
+        headers: {
+          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
+          'Accept': 'application/json'
+        },
+        next: { revalidate: 3600 }
+      },
+      1,
+      250,
+      7000
     )
   ]);
 
   let degalusekimas: any = null;
   let pigiausiaskuras: any = null;
+  let degalukainosChains: any = null;
+  let degalukainosCities: any = null;
 
   if (dsRes.status === 'fulfilled' && dsRes.value.ok) {
     try {
@@ -55,11 +83,31 @@ export async function GET() {
     }
   }
 
+  if (chainsRes.status === 'fulfilled' && chainsRes.value.ok) {
+    try {
+      const json = await chainsRes.value.json();
+      degalukainosChains = json?.data || null;
+    } catch {
+      degalukainosChains = null;
+    }
+  }
+
+  if (citiesRes.status === 'fulfilled' && citiesRes.value.ok) {
+    try {
+      const json = await citiesRes.value.json();
+      degalukainosCities = json?.data || null;
+    } catch {
+      degalukainosCities = null;
+    }
+  }
+
   return NextResponse.json({
     updatedAt: nowIso,
     sources: {
       degalusekimas,
-      pigiausiaskuras
+      pigiausiaskuras,
+      degalukainosChains,
+      degalukainosCities
     }
   });
 }

@@ -423,6 +423,77 @@ export async function fetchLiveDiscounts(): Promise<DiscountsResult> {
     console.warn('[Discounts Scraper] PigiausiDegalai fetch error:', err);
   }
 
+  // 4. Scrape live loyalty card comparison from Degalu-kaina.lt
+  try {
+    const dkCardRes = await fetchWithRetry(
+      'https://degalu-kaina.lt/nuolaidu-korteles',
+      {
+        headers: {
+          'User-Agent':
+            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+          'Accept-Language': 'lt-LT,lt;q=0.9,en;q=0.8'
+        },
+        next: { revalidate: 1800 }
+      },
+      1,
+      200,
+      6000
+    );
+
+    if (dkCardRes.ok) {
+      sourcesChecked.push('Degalu-Kaina.lt Lojalumo Kortelės');
+      const html = await dkCardRes.text();
+      const rows = [...html.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/gi)];
+      const cardBrandColors: Record<string, string> = {
+        'circle k': '#ef4444',
+        'neste': '#0ea5e9',
+        'viada': '#eab308',
+        'emsi': '#8b5cf6',
+        'baltic petroleum': '#0284c7',
+        'saurida': '#f97316'
+      };
+      let added = 0;
+
+      for (const row of rows) {
+        const cells = [...row[1].matchAll(/<(?:th|td)[^>]*>([\s\S]*?)<\/(?:th|td)>/gi)]
+          .map((c) => c[1].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim());
+        if (cells.length < 5) continue;
+        const [cardName, discText, p95, pD, pLpg] = cells;
+        if (/be kortel|kortelė$/i.test(cardName) || !/\d/.test(discText)) continue;
+
+        const lower = cardName.toLowerCase();
+        const colorKey = Object.keys(cardBrandColors).find((k) => lower.includes(k));
+        const brandColor = colorKey ? cardBrandColors[colorKey] : '#10b981';
+
+        discounts.push({
+          id: `dk-card-${added}-${cardName.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 16)}`,
+          brand: cardName,
+          brandColor,
+          badge: 'Lojalumo kortelė',
+          title: `${cardName}: ${discText} (realios kainos)`,
+          discount: discText,
+          category: 'fuel',
+          isHot: /\b[4-9]\b|\b1\d\b/.test(discText),
+          description: `Pritaikius bazinę kortelės nuolaidą šios dienos LEA kainoms: 95 – ${p95}, Dyzelinas – ${pD}, LPG – ${pLpg}.`,
+          validUntil: 'Atnaujinama kasdien pagal LEA',
+          terms: [
+            'Palyginimas sudarytas pritaikius bazinę nuolaidą švieslentės kainoms',
+            'Tiksli galutinė kaina priklauso nuo konkrečios degalinės ir lojalumo lygio'
+          ],
+          howToUse: 'Prieš atsiskaitant kasoje ar terminale nuskenuokite savo lojalumo kortelę arba programėlę.',
+          appUrl: 'https://degalu-kaina.lt/nuolaidu-korteles',
+          source: 'Degalu-Kaina.lt Lojalumo Kortelės',
+          foundAt: nowIso,
+          uploadedAt: nowIso
+        });
+        added++;
+        if (added >= 6) break;
+      }
+    }
+  } catch (err) {
+    console.warn('[Discounts Scraper] Degalu-kaina loyalty cards fetch error:', err);
+  }
+
   // Merge scraped live deals with core deals
   const combined = [...discounts, ...coreDiscounts];
   cachedDiscounts = combined;
