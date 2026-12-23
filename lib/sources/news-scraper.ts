@@ -191,8 +191,8 @@ export async function fetchLiveNews(): Promise<NewsResult> {
 
   const liveArticles: Article[] = [];
 
-  // 1. Fetch dedicated Lithuanian fuel news from Google News RSS & filtered 15min business RSS
-  const [gnewsRes, min15Res] = await Promise.allSettled([
+  // 1. Fetch dedicated Lithuanian fuel news from Google News RSS, filtered 15min RSS, and fuel-site WP APIs
+  const [gnewsRes, min15Res, reikiakuroRes, pigiausiasRes] = await Promise.allSettled([
     fetchWithRetry(
       'https://news.google.com/rss/search?q=degal%C5%B3+kainos+OR+kuro+kainos+OR+benzinas+OR+dyzelinas+OR+degalin%C4%97s+when:14d&hl=lt&gl=LT&ceid=LT:lt',
       {
@@ -217,7 +217,70 @@ export async function fetchLiveNews(): Promise<NewsResult> {
       200,
       6000
     ),
+    fetchWithRetry(
+      'https://reikiakuro.lt/wp-json/wp/v2/posts?per_page=8&_fields=id,date,title,excerpt,link,slug',
+      {
+        headers: {
+          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
+          'Accept': 'application/json'
+        },
+        next: { revalidate: 1800 }
+      },
+      1,
+      200,
+      7000
+    ),
+    fetchWithRetry(
+      'https://www.pigiausiaskuras.lt/wp-json/wp/v2/posts?per_page=8&_fields=id,date,title,excerpt,link,slug',
+      {
+        headers: {
+          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
+          'Accept': 'application/json'
+        },
+        next: { revalidate: 1800 }
+      },
+      1,
+      200,
+      7000
+    ),
   ]);
+
+  const parseWpPosts = (posts: any[], sourceName: string, idPrefix: string, maxItems: number): Article[] => {
+    const results: Article[] = [];
+    for (let i = 0; i < posts.length && results.length < maxItems; i++) {
+      const p = posts[i];
+      const rawTitle = decodeHtmlEntities(String(p?.title?.rendered || '').replace(/<[^>]+>/g, '').trim());
+      const rawSummary = decodeHtmlEntities(
+        String(p?.excerpt?.rendered || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()
+      ).slice(0, 260);
+      if (!rawTitle) continue;
+      if (!isFuelRelated(`${rawTitle} ${rawSummary}`)) continue;
+
+      const publishedAt = p?.date ? new Date(p.date).toISOString() : nowIso;
+      const cat = inferCategory(`${rawTitle} ${rawSummary}`);
+      const slug = String(p?.slug || `${idPrefix}-${p?.id || i}`);
+      results.push({
+        id: `${idPrefix}-${p?.id || i}`,
+        title: rawTitle,
+        slug,
+        summary: rawSummary || rawTitle,
+        category: cat.category,
+        categoryLabel: cat.categoryLabel,
+        categoryColor: cat.categoryColor,
+        publishedAt,
+        uploadedAt: nowIso,
+        foundAt: nowIso,
+        readTime: '3 min.',
+        author: sourceName,
+        source: sourceName,
+        sourceUrl: p?.link || undefined,
+        content: [rawSummary || rawTitle],
+        keyTakeaways: [],
+        tags: [sourceName, cat.categoryLabel]
+      });
+    }
+    return results;
+  };
 
   if (gnewsRes.status === 'fulfilled' && gnewsRes.value.ok) {
     try {
@@ -237,6 +300,28 @@ export async function fetchLiveNews(): Promise<NewsResult> {
     }
   }
 
+  if (reikiakuroRes.status === 'fulfilled' && reikiakuroRes.value.ok) {
+    try {
+      const posts = await reikiakuroRes.value.json();
+      if (Array.isArray(posts)) {
+        liveArticles.push(...parseWpPosts(posts, 'ReikiaKuro.lt', 'reikiakuro', 6));
+      }
+    } catch (e) {
+      console.warn('[News Scraper] ReikiaKuro parse error:', e);
+    }
+  }
+
+  if (pigiausiasRes.status === 'fulfilled' && pigiausiasRes.value.ok) {
+    try {
+      const posts = await pigiausiasRes.value.json();
+      if (Array.isArray(posts)) {
+        liveArticles.push(...parseWpPosts(posts, 'PigiausiasKuras.lt', 'pigiausiaskuras', 4));
+      }
+    } catch (e) {
+      console.warn('[News Scraper] PigiausiasKuras parse error:', e);
+    }
+  }
+
   // Deduplicate by normalized title
   const seenTitles = new Set<string>();
   const uniqueLive = liveArticles
@@ -247,7 +332,7 @@ export async function fetchLiveNews(): Promise<NewsResult> {
       return true;
     })
     .sort((a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime())
-    .slice(0, 10);
+    .slice(0, 15);
 
   if (uniqueLive.length > 0) {
     uniqueLive[0].isFeatured = true;

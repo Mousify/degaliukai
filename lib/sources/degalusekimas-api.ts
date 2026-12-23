@@ -91,7 +91,7 @@ export async function fetchDegaluSekimasStations(): Promise<DegaluSekimasResult>
         'Accept-Language': 'lt-LT,lt;q=0.9,en;q=0.8'
       },
       next: { revalidate: 1800 }
-    }, 2, 10000);
+    }, 2, 300, 10000);
 
     sourceStatus.latencyMs = Date.now() - startTime;
 
