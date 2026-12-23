@@ -447,13 +447,37 @@ export default function HomePage() {
         {/* ======================================================== */}
         {/* HERO FOCUS: SEARCH BAR & INTERACTIVE MAP                */}
         {/* ======================================================== */}
-        <section className="space-y-4">
+        <section className="relative space-y-4">
+          {/* Subtle Ambient Glow */}
+          <div className="pointer-events-none absolute -top-12 left-1/2 -translate-x-1/2 w-3/4 h-40 bg-gradient-to-r from-emerald-500/10 via-teal-500/10 to-blue-500/10 blur-3xl rounded-full" />
+
           {/* Header Title with Breathing Room */}
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pt-2">
+          <div className="relative flex flex-col md:flex-row md:items-end justify-between gap-4 pt-2">
             <div>
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 text-xs font-bold mb-2">
-                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                <span>Lietuvos degalinių stebėjimas realiu laiku ({data?.stations?.length || 2400}+ stočių)</span>
+              <div className="flex flex-wrap items-center gap-2 mb-2">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 text-xs font-bold">
+                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                  <span>Lietuvos degalinių stebėjimas realiu laiku ({data?.stations?.length || 2400}+ stočių)</span>
+                </div>
+                {data?.cheapest && (
+                  <div className="hidden sm:inline-flex items-center gap-2.5 px-3 py-1 rounded-full bg-white/80 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800 text-[11px] font-mono text-slate-600 dark:text-slate-300">
+                    {data.cheapest.gasoline_95 && (
+                      <span>
+                        95 nuo <strong className="text-emerald-500">{data.cheapest.gasoline_95.price.toFixed(3)} €</strong>
+                      </span>
+                    )}
+                    {data.cheapest.diesel && (
+                      <span>
+                        · D nuo <strong className="text-blue-400">{data.cheapest.diesel.price.toFixed(3)} €</strong>
+                      </span>
+                    )}
+                    {data.cheapest.lpg && (
+                      <span>
+                        · LPG nuo <strong className="text-amber-400">{data.cheapest.lpg.price.toFixed(3)} €</strong>
+                      </span>
+                    )}
+                  </div>
+                )}
               </div>
               <h1 className="text-2xl sm:text-4xl font-black text-slate-900 dark:text-white tracking-tight">
                 Degalinių Žemėlapis ir Greita Paieška
@@ -467,7 +491,7 @@ export default function HomePage() {
             <div className="flex items-center gap-3 shrink-0">
               <button
                 onClick={() => setIsTripPlannerOpen(true)}
-                className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-500 hover:to-teal-600 text-white font-bold text-xs shadow-md shadow-emerald-600/20 transition-all hover:scale-102"
+                className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-500 hover:to-teal-600 text-white font-bold text-xs shadow-lg shadow-emerald-600/20 transition-all hover:scale-[1.02]"
               >
                 <Route className="w-4 h-4" />
                 <span>Kuro Maršruto Planuotojas</span>
@@ -533,7 +557,7 @@ export default function HomePage() {
               </button>
             </div>
           ) : viewMode === 'map' ? (
-            <div className="relative rounded-3xl overflow-hidden border border-slate-200/90 dark:border-slate-800 shadow-xl bg-slate-900">
+            <div className="relative rounded-3xl overflow-hidden border border-slate-200/90 dark:border-slate-800 ring-1 ring-slate-200/60 dark:ring-white/10 shadow-2xl shadow-slate-950/20 bg-slate-900">
               <MapWrapper
                 stations={filteredStations}
                 selectedFuel={selectedFuel}

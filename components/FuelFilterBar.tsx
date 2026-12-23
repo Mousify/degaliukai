@@ -132,7 +132,7 @@ export function FuelFilterBar({
   return (
     <div className="space-y-3.5">
       {/* 1. Main Search & Command Row */}
-      <div className="bg-white dark:bg-slate-900 rounded-2xl sm:rounded-3xl p-2.5 sm:p-3 border border-slate-200/90 dark:border-slate-800 shadow-lg shadow-slate-900/5 transition-all">
+      <div className="bg-white/95 dark:bg-slate-900/90 backdrop-blur-md rounded-2xl sm:rounded-3xl p-2.5 sm:p-3 border border-slate-200/90 dark:border-slate-800/90 shadow-xl shadow-slate-900/5 dark:shadow-slate-950/40 transition-all">
         <div className="flex flex-col md:flex-row items-stretch md:items-center gap-2.5">
           {/* Prominent Search Input */}
           <div className="relative flex-1">
@@ -142,7 +142,7 @@ export function FuelFilterBar({
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
               placeholder="Ieškoti degalinės, tinklo (Circle K, Neste...) ar miesto (Vilnius, Kaunas)..."
-              className="w-full pl-11 pr-10 py-3 sm:py-3.5 rounded-xl sm:rounded-2xl border-0 bg-slate-50 dark:bg-slate-850 text-slate-900 dark:text-slate-100 placeholder-slate-400 text-sm sm:text-base font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500/30 transition-all"
+              className="w-full pl-11 pr-10 py-3 sm:py-3.5 rounded-xl sm:rounded-2xl border border-slate-200/70 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/80 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 text-sm sm:text-base font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500/50 transition-all"
             />
             {searchQuery && (
               <button
@@ -163,8 +163,8 @@ export function FuelFilterBar({
               disabled={isLocating}
               className={`flex items-center gap-2 px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-xl sm:rounded-2xl text-xs sm:text-sm font-bold border transition-all shrink-0 ${
                 userCoords
-                  ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30 shadow-sm'
-                  : 'bg-slate-50 dark:bg-slate-850 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800'
+                  ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/40 shadow-sm'
+                  : 'bg-slate-50 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700/80 hover:bg-slate-100 dark:hover:bg-slate-800'
               }`}
               title="Rasti degalines šalia jūsų"
             >
@@ -182,8 +182,8 @@ export function FuelFilterBar({
               onClick={() => setIsFilterDrawerOpen(!isFilterDrawerOpen)}
               className={`flex items-center gap-2 px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-xl sm:rounded-2xl text-xs sm:text-sm font-bold border transition-all shrink-0 ${
                 isFilterDrawerOpen || activeFiltersCount > 0
-                  ? 'bg-emerald-600 text-white border-emerald-600 shadow-md shadow-emerald-600/20'
-                  : 'bg-slate-50 dark:bg-slate-850 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800'
+                  ? 'bg-emerald-600 text-white border-emerald-500 shadow-md shadow-emerald-600/20'
+                  : 'bg-slate-50 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700/80 hover:bg-slate-100 dark:hover:bg-slate-800'
               }`}
               title="Papildomi filtrai (tinklai, miestai, patogumai)"
             >
@@ -202,12 +202,12 @@ export function FuelFilterBar({
             </button>
 
             {/* View Mode Switcher (Map default) */}
-            <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-850 p-1 rounded-xl sm:rounded-2xl border border-slate-200/80 dark:border-slate-800 shrink-0">
+            <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-950/80 p-1 rounded-xl sm:rounded-2xl border border-slate-200/80 dark:border-slate-800 shrink-0">
               <button
                 onClick={() => onViewModeChange('map')}
                 className={`p-2 sm:px-3 sm:py-2 rounded-lg sm:rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition-all ${
                   viewMode === 'map'
-                    ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm'
+                    ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm'
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
                 }`}
                 title="Interaktyvus žemėlapis"
@@ -220,7 +220,7 @@ export function FuelFilterBar({
                 onClick={() => onViewModeChange('cards')}
                 className={`p-2 sm:px-3 sm:py-2 rounded-lg sm:rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition-all ${
                   viewMode === 'cards'
-                    ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm'
+                    ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm'
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
                 }`}
                 title="Kortelių sąrašas"
@@ -233,7 +233,7 @@ export function FuelFilterBar({
                 onClick={() => onViewModeChange('table')}
                 className={`p-2 sm:px-3 sm:py-2 rounded-lg sm:rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition-all ${
                   viewMode === 'table'
-                    ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm'
+                    ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm'
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
                 }`}
                 title="Lentelės vaizdas"
@@ -256,8 +256,8 @@ export function FuelFilterBar({
               onClick={() => onFuelChange(tab.id)}
               className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap shadow-sm border ${
                 isSelected
-                  ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 border-slate-900 dark:border-white shadow-md'
-                  : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 border-slate-200/90 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-850'
+                  ? 'bg-emerald-600 text-white border-emerald-500 shadow-md shadow-emerald-600/20'
+                  : 'bg-white dark:bg-slate-900/90 text-slate-600 dark:text-slate-300 border-slate-200/90 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800'
               }`}
             >
               <span>{tab.label}</span>
@@ -266,7 +266,7 @@ export function FuelFilterBar({
                   isSelected
                     ? tab.id === 'ev'
                       ? 'bg-amber-400 text-slate-900 font-black'
-                      : 'bg-emerald-500 text-white font-black'
+                      : 'bg-white/20 text-white font-black'
                     : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400'
                 }`}
               >
