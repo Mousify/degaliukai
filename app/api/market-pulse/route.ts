@@ -1,8 +1,6 @@
 import { NextResponse } from 'next/server';
 import { fetchWithRetry } from '@/lib/utils';
 
-export const revalidate = 1800; // 30 minutes
-
 export async function GET() {
   const nowIso = new Date().toISOString();
 
