@@ -18,6 +18,8 @@ import { fetchCustomFeed } from './sources/custom-feeds';
 import { scrapeSauridaOfficial } from './sources/saurida-official';
 import { scrapeDegaluKainaLt } from './sources/degalu-kaina-lt';
 import { fetchDegalukainosApiStations } from './sources/degalukainos-api';
+import { fetchPigiausiasKurasStations } from './sources/pigiausiaskuras-api';
+import { fetchDegaluSekimasStations } from './sources/degalusekimas-api';
 import { generateSeedStations } from './sources/station-directory';
 import { estimateFuelPrice, PriceObservation } from './price-estimator';
 import { fetchEvChargingStations } from './sources/ev-stations';
@@ -135,6 +137,8 @@ export async function aggregateFuelData(forceRefresh = false): Promise<Aggregate
     sauridaOfficialRes,
     degaluKainaLtRes,
     degalukainosApiRes,
+    pigiausiasKurasRes,
+    degaluSekimasRes,
     evRes
   ] = await Promise.all([
     scrapeDegalukaina().catch((err) => {
@@ -311,6 +315,40 @@ export async function aggregateFuelData(forceRefresh = false): Promise<Aggregate
         }
       };
     }),
+    fetchPigiausiasKurasStations().catch((err) => {
+      console.error('[Source: PigiausiasKuras.lt API] Failed:', err);
+      return {
+        stations: [],
+        prices: [],
+        status: {
+          id: 'pigiausiaskuras-lt',
+          name: 'PigiausiasKuras.lt API',
+          description: 'Lietuvos degalinių kainos (95, 98, dyzelinas, LPG), darbo laikas ir įvertinimai',
+          type: 'live_station' as const,
+          status: 'degraded' as const,
+          stationsCount: 0,
+          lastChecked: fetchedAtIso,
+          errorMessage: String(err)
+        }
+      };
+    }),
+    fetchDegaluSekimasStations().catch((err) => {
+      console.error('[Source: DegaluSekimas.lt API] Failed:', err);
+      return {
+        stations: [],
+        prices: [],
+        status: {
+          id: 'degalusekimas-lt',
+          name: 'DegalųSekimas.lt API',
+          description: 'Kasdien atnaujinamos Lietuvos degalinių kainos (95, dyzelinas, LPG) ir kainų pokyčiai',
+          type: 'live_station' as const,
+          status: 'degraded' as const,
+          stationsCount: 0,
+          lastChecked: fetchedAtIso,
+          errorMessage: String(err)
+        }
+      };
+    }),
     fetchEvChargingStations().catch((err) => {
       console.error('[Source: EV Stations] Failed:', err);
       return {
@@ -332,6 +370,8 @@ export async function aggregateFuelData(forceRefresh = false): Promise<Aggregate
   sourceStatuses.push(
     degalukainaRes.status,
     degalukainosApiRes.status,
+    pigiausiasKurasRes.status,
+    degaluSekimasRes.status,
     sauridaOfficialRes.status,
     degaluKainaLtRes.status,
     kurokainos24Res.status,
@@ -592,6 +632,8 @@ export async function aggregateFuelData(forceRefresh = false): Promise<Aggregate
   }
 
   // Ingest all raw prices across all scrapers
+  for (const p of pigiausiasKurasRes.prices) addRawPriceObservation(p);
+  for (const p of degaluSekimasRes.prices) addRawPriceObservation(p);
   for (const p of sauridaOfficialRes.prices) addRawPriceObservation(p);
   for (const p of degaluKainaLtRes.prices) addRawPriceObservation(p);
   for (const p of fuelPricesEuRes.prices) addRawPriceObservation(p);
