@@ -285,7 +285,7 @@ export function LeafletMap({
   }, [stations, selectedFuel, userCoords, onSelectStation]);
 
   return (
-    <div className="relative w-full h-[540px] rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 shadow-sm">
+    <div className="relative isolate z-0 w-full h-[540px] rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 shadow-sm">
       <div ref={mapContainerRef} className="w-full h-full" />
 
       {/* Floating GPS Button in Map Corner (Idea 9) */}
