@@ -231,11 +231,18 @@ function parseRssItems(
     if (!isFuelRelatedTitle(rawTitle)) continue;
 
     const rawDesc = descMatch?.[1]
-      ? decodeHtmlEntities(descMatch[1].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim())
+      ? decodeHtmlEntities(descMatch[1])
+          .replace(/<[^>]*>/g, ' ')
+          .replace(/https?:\/\/\S+/gi, ' ')
+          .replace(/\s+/g, ' ')
+          .trim()
       : '';
 
     const cleanSummary =
-      rawDesc && rawDesc.length > 35 && rawDesc.toLowerCase() !== rawTitle.toLowerCase()
+      rawDesc &&
+      rawDesc.length > 35 &&
+      !/^(<a\b|href=)/i.test(rawDesc) &&
+      rawDesc.toLowerCase() !== rawTitle.toLowerCase()
         ? rawDesc.slice(0, 320)
         : rawTitle;
 
