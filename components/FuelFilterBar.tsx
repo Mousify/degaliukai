@@ -311,7 +311,7 @@ export function FuelFilterBar({
               <select
                 value={selectedBrand}
                 onChange={(e) => onBrandChange(e.target.value)}
-                className="w-full py-2.5 px-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-850 text-slate-900 dark:text-slate-100 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                className="w-full py-2.5 px-3 rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-slate-800/90 text-slate-900 dark:text-slate-100 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500"
               >
                 <option value="all">Visi tinklai</option>
                 {availableBrands.map((b) => (
@@ -330,7 +330,7 @@ export function FuelFilterBar({
               <select
                 value={selectedCity}
                 onChange={(e) => onCityChange(e.target.value)}
-                className="w-full py-2.5 px-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-850 text-slate-900 dark:text-slate-100 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                className="w-full py-2.5 px-3 rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-slate-800/90 text-slate-900 dark:text-slate-100 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500"
               >
                 <option value="all">Visi miestai</option>
                 {availableCities.map((c) => (
@@ -350,7 +350,7 @@ export function FuelFilterBar({
                 value={radiusKm || ''}
                 onChange={(e) => onRadiusChange(e.target.value ? Number(e.target.value) : null)}
                 disabled={!userCoords}
-                className="w-full py-2.5 px-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-850 text-slate-900 dark:text-slate-100 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500 disabled:opacity-50"
+                className="w-full py-2.5 px-3 rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-slate-800/90 text-slate-900 dark:text-slate-100 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500 disabled:opacity-50"
               >
                 <option value="">{userCoords ? 'Visi atstumai' : 'Pirma įjunkite vietos nustatymą'}</option>
                 <option value="5">Iki 5 km</option>
@@ -368,7 +368,7 @@ export function FuelFilterBar({
               <select
                 value={sortBy}
                 onChange={(e) => onSortChange(e.target.value)}
-                className="w-full py-2.5 px-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-850 text-slate-900 dark:text-slate-100 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                className="w-full py-2.5 px-3 rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-slate-800/90 text-slate-900 dark:text-slate-100 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500"
               >
                 <option value="price_asc">Pigiausi viršuje</option>
                 <option value="price_desc">Brangiausi viršuje</option>
@@ -414,7 +414,7 @@ export function FuelFilterBar({
                   className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-bold border transition-all ${
                     onlyWithPrices
                       ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30'
-                      : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-transparent hover:bg-slate-200'
+                      : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-transparent hover:bg-slate-200 dark:hover:bg-slate-700'
                   }`}
                   title="Rodyti tik degalines, turinčias nurodytą kainą"
                 >
@@ -429,7 +429,7 @@ export function FuelFilterBar({
                   className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-bold border transition-all ${
                     favoritesOnly
                       ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30'
-                      : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-transparent hover:bg-slate-200'
+                      : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-transparent hover:bg-slate-200 dark:hover:bg-slate-700'
                   }`}
                   title="Rodyti tik pažymėtas degalines"
                 >

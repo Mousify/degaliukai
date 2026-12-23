@@ -605,9 +605,9 @@ export default function HomePage() {
               </div>
 
               {/* Quick count & sorting info */}
-              <div className="text-xs text-slate-400">
-                <span>Rūšiuojama: </span>
-                <strong className="text-slate-700 dark:text-slate-300">
+              <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/80 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400 self-start sm:self-auto">
+                <span>Rūšiuojama:</span>
+                <strong className="text-slate-800 dark:text-emerald-400 font-bold">
                   {sortBy === 'price_asc'
                     ? 'Pigiausi viršuje'
                     : sortBy === 'distance'
