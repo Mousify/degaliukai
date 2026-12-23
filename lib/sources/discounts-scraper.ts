@@ -349,6 +349,80 @@ export async function fetchLiveDiscounts(): Promise<DiscountsResult> {
     }
   ];
 
+  // 3. Scrape live station-level fuel discounts from PigiausiDegalai.lt
+  try {
+    const pdRes = await fetchWithRetry(
+      'https://www.pigiausidegalai.lt/nuolaidos',
+      {
+        headers: {
+          'User-Agent':
+            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+          'Accept-Language': 'lt-LT,lt;q=0.9,en;q=0.8'
+        },
+        next: { revalidate: 1800 }
+      },
+      1,
+      200,
+      6000
+    );
+
+    if (pdRes.ok) {
+      sourcesChecked.push('PigiausiDegalai.lt Nuolaidos');
+      const html = await pdRes.text();
+      const brandColors: Record<string, string> = {
+        'circle k': '#ef4444',
+        'neste': '#0ea5e9',
+        'viada': '#eab308',
+        'saurida': '#f97316',
+        'jozita': '#10b981',
+        'baltic petroleum': '#0284c7',
+        'alauša': '#0d9488'
+      };
+      const seenKeys = new Set<string>();
+      const cardMatches = [
+        ...html.matchAll(
+          /<span class="ui-flag ui-flag--solid ui-flag--bottom[^"]*">([^<]+)<\/span>[\s\S]*?<span class="ui-card__title">([^<]+)<\/span>\s*<span class="ui-card__sub">([^<]+)<\/span>/gi
+        )
+      ];
+
+      for (const m of cardMatches) {
+        const discount = m[1].trim();
+        const brand = m[2].trim();
+        const sub = m[3].trim();
+        const key = `${brand.toLowerCase()}|${discount.toLowerCase()}|${sub.toLowerCase().slice(0, 30)}`;
+        if (seenKeys.has(key)) continue;
+        seenKeys.add(key);
+
+        const brandColor = brandColors[brand.toLowerCase()] || '#10b981';
+        discounts.push({
+          id: `pd-disc-${seenKeys.size}-${brand.toLowerCase().replace(/[^a-z0-9]/g, '')}`,
+          brand,
+          brandColor,
+          badge: 'Gyva degalinės nuolaida',
+          title: `${brand}: ${discount} degalams`,
+          discount,
+          category: 'fuel',
+          isHot: /\b[5-9]\b|\b1\d\b/.test(discount),
+          description: sub,
+          validUntil: 'Atnaujinta šiandien',
+          terms: [
+            'Galioja konkrečiose Lietuvos degalinėse pagal tinklo taisykles',
+            'Prieš pilantis patikrinkite nuolaidos taikymo sąlygas vietoje'
+          ],
+          howToUse: 'Peržiūrėkite nuolaidų žemėlapį arba pasinaudokite tinklo lojalumo kortele / programėle degalinėje.',
+          appUrl: 'https://www.pigiausidegalai.lt/nuolaidos',
+          source: 'PigiausiDegalai.lt Nuolaidos',
+          foundAt: nowIso,
+          uploadedAt: nowIso
+        });
+
+        if (seenKeys.size >= 8) break;
+      }
+    }
+  } catch (err) {
+    console.warn('[Discounts Scraper] PigiausiDegalai fetch error:', err);
+  }
+
   // Merge scraped live deals with core deals
   const combined = [...discounts, ...coreDiscounts];
   cachedDiscounts = combined;
