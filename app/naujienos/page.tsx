@@ -450,11 +450,11 @@ export default function NaujienosPage() {
       {/* Article Detail Reader Modal */}
       {activeArticle && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-950/75 backdrop-blur-md animate-in fade-in duration-200 overflow-y-auto"
+          className="fixed inset-0 z-[9999] flex items-end sm:items-center justify-center p-0 sm:p-6 bg-slate-950/75 backdrop-blur-md animate-in fade-in duration-200 overflow-y-auto"
           onClick={() => setActiveArticle(null)}
         >
           <div
-            className="bg-white dark:bg-slate-900 rounded-3xl max-w-3xl w-full shadow-2xl border border-slate-200 dark:border-slate-800 ring-1 ring-white/5 relative my-auto max-h-[88vh] flex flex-col overflow-hidden"
+            className="bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl max-w-3xl w-full shadow-2xl border border-slate-200 dark:border-slate-800 ring-1 ring-white/5 relative mt-auto sm:my-auto max-h-[92dvh] sm:max-h-[88vh] flex flex-col overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Subtle top accent bar */}

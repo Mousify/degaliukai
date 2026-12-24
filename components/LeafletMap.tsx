@@ -285,7 +285,7 @@ export function LeafletMap({
   }, [stations, selectedFuel, userCoords, onSelectStation]);
 
   return (
-    <div className="relative isolate z-0 w-full h-[540px] rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 shadow-sm">
+    <div className="relative isolate z-0 w-full h-[360px] sm:h-[460px] md:h-[540px] rounded-2xl sm:rounded-3xl overflow-hidden border border-slate-200 dark:border-slate-800 shadow-sm">
       <div ref={mapContainerRef} className="w-full h-full" />
 
       {/* Floating GPS Button in Map Corner (Idea 9) */}
@@ -293,8 +293,9 @@ export function LeafletMap({
         <button
           onClick={onLocateUser}
           disabled={isLocating}
-          className="absolute top-4 right-4 z-[400] p-2.5 rounded-xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 shadow-md hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors flex items-center gap-1.5 text-xs font-bold"
+          className="absolute top-3 right-3 sm:top-4 sm:right-4 z-[400] min-h-[40px] min-w-[40px] p-2.5 rounded-xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 shadow-md hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors flex items-center justify-center gap-1.5 text-xs font-bold"
           title="Centruoti į mano vietą"
+          aria-label="Centruoti į mano vietą"
         >
           {isLocating ? (
             <Loader2 className="w-4 h-4 animate-spin text-emerald-500" />
@@ -306,19 +307,19 @@ export function LeafletMap({
       )}
 
       {/* Legend */}
-      <div className="absolute bottom-4 left-4 z-[400] p-3 rounded-xl bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border border-slate-200 dark:border-slate-800 shadow-lg text-xs font-semibold space-y-1.5">
-        <div className="text-[10px] uppercase font-bold text-slate-400 mb-1">Kainų lygiai</div>
-        <div className="flex items-center gap-2">
-          <span className="w-3 h-3 rounded-full bg-emerald-500" />
-          <span className="text-slate-700 dark:text-slate-300">Pigiausia zona</span>
+      <div className="absolute bottom-3 left-3 sm:bottom-4 sm:left-4 z-[400] p-2 sm:p-3 rounded-xl bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border border-slate-200 dark:border-slate-800 shadow-lg text-[10px] sm:text-xs font-semibold space-y-1 sm:space-y-1.5">
+        <div className="hidden sm:block text-[10px] uppercase font-bold text-slate-400 mb-1">Kainų lygiai</div>
+        <div className="flex items-center gap-1.5 sm:gap-2">
+          <span className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-emerald-500 shrink-0" />
+          <span className="text-slate-700 dark:text-slate-300">Pigiausia</span>
         </div>
-        <div className="flex items-center gap-2">
-          <span className="w-3 h-3 rounded-full bg-amber-500" />
-          <span className="text-slate-700 dark:text-slate-300">Vidutinė kaina</span>
+        <div className="flex items-center gap-1.5 sm:gap-2">
+          <span className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-amber-500 shrink-0" />
+          <span className="text-slate-700 dark:text-slate-300">Vidutinė</span>
         </div>
-        <div className="flex items-center gap-2">
-          <span className="w-3 h-3 rounded-full bg-rose-500" />
-          <span className="text-slate-700 dark:text-slate-300">Brangesnė zona</span>
+        <div className="flex items-center gap-1.5 sm:gap-2">
+          <span className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-rose-500 shrink-0" />
+          <span className="text-slate-700 dark:text-slate-300">Brangesnė</span>
         </div>
       </div>
     </div>

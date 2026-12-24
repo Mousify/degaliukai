@@ -75,7 +75,7 @@ export function StationList({
           <div
             key={station.id}
             onClick={() => onSelectStation(station.id)}
-            className={`group relative flex flex-col justify-between p-5 rounded-2xl bg-white dark:bg-slate-900 border transition-all duration-200 cursor-pointer shadow-sm hover:shadow-md ${
+            className={`group relative flex flex-col justify-between p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border transition-all duration-200 cursor-pointer shadow-sm hover:shadow-md active:scale-[0.99] ${
               isCheapestInSelection
                 ? 'border-emerald-500/50 dark:border-emerald-500/60 ring-2 ring-emerald-500/10'
                 : 'border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'

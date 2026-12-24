@@ -149,7 +149,7 @@ export function FuelFilterBar({
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
               placeholder="Ieškoti degalinės, tinklo (Circle K, Neste...) ar miesto (Vilnius, Kaunas)..."
-              className="w-full pl-11 pr-10 py-3 sm:py-3.5 rounded-xl sm:rounded-2xl border border-slate-200/70 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/80 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 text-sm sm:text-base font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500/50 transition-all"
+              className="w-full pl-11 pr-10 py-3 sm:py-3.5 rounded-xl sm:rounded-2xl border border-slate-200/70 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/80 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 text-base font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500/50 transition-all"
             />
             {searchQuery && (
               <button
