@@ -72,6 +72,10 @@ export interface Station {
   appleMapsUrl?: string;
   evPowerKw?: number;
   isEvOnly?: boolean;
+  rating?: number;
+  reviews?: number;
+  hours?: string;
+  previousPrices?: Partial<Record<FuelType, number>>;
 }
 
 export interface SourceStatus {

@@ -170,6 +170,10 @@ export async function fetchPigiausiasKurasStations(): Promise<PigiausiasKurasRes
       addFuel('diesel', pdiesel, 1.30, 2.80);
       addFuel('lpg', plpg, 0.50, 1.45);
 
+      const rating = typeof item.rating === 'number' && item.rating > 0 ? item.rating : undefined;
+      const reviews = typeof item.reviews === 'number' && item.reviews > 0 ? item.reviews : undefined;
+      const hours = typeof item.hours === 'string' && item.hours.trim() ? item.hours.trim() : undefined;
+
       stations.push({
         id: stationId,
         slug: item.slug || `${brand.toLowerCase().replace(/[^a-z0-9]/g, '-')}-${stationId}`,
@@ -189,7 +193,10 @@ export async function fetchPigiausiasKurasStations(): Promise<PigiausiasKurasRes
         isStale: !isFresh,
         googleMapsUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${brand} ${address}`)}`,
         wazeUrl: `https://waze.com/ul?ll=${lat},${lng}&navigate=yes`,
-        appleMapsUrl: `https://maps.apple.com/?q=${encodeURIComponent(`${brand} ${address}`)}&ll=${lat},${lng}`
+        appleMapsUrl: `https://maps.apple.com/?q=${encodeURIComponent(`${brand} ${address}`)}&ll=${lat},${lng}`,
+        rating,
+        reviews,
+        hours
       });
     }
 

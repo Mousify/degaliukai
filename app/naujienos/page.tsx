@@ -336,10 +336,21 @@ export default function NaujienosPage() {
               >
                 <div className="p-6">
                   <div className="flex items-center justify-between gap-2 mb-3">
-                    <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${article.categoryColor}`}>
-                      {article.categoryLabel}
-                    </span>
-                    <span className="text-[11px] text-slate-400 flex items-center gap-1">
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${article.categoryColor}`}>
+                        {article.categoryLabel}
+                      </span>
+                      <span
+                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                          article.content.length >= 3
+                            ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
+                            : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400'
+                        }`}
+                      >
+                        {article.content.length >= 3 ? 'Pilnas straipsnis' : 'Nuoroda'}
+                      </span>
+                    </div>
+                    <span className="text-[11px] text-slate-400 flex items-center gap-1 shrink-0">
                       <Clock className="w-3 h-3" />
                       {article.readTime}
                     </span>

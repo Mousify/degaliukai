@@ -168,6 +168,17 @@ export async function fetchDegaluSekimasStations(): Promise<DegaluSekimasResult>
       addFuel('diesel', pdiesel, 1.30, 2.80);
       addFuel('lpg', plpg, 0.50, 1.45);
 
+      const previousPrices: Station['previousPrices'] = {};
+      if (item.previousPrice95 != null && Number(item.previousPrice95) >= 1.35) {
+        previousPrices.gasoline_95 = Number(item.previousPrice95);
+      }
+      if (item.previousPriceDiesel != null && Number(item.previousPriceDiesel) >= 1.30) {
+        previousPrices.diesel = Number(item.previousPriceDiesel);
+      }
+      if (item.previousPriceLpg != null && Number(item.previousPriceLpg) >= 0.50) {
+        previousPrices.lpg = Number(item.previousPriceLpg);
+      }
+
       stations.push({
         id: stationId,
         slug: `${brand.toLowerCase().replace(/[^a-z0-9]/g, '-')}-${stationId.slice(0, 12)}`,
@@ -187,7 +198,8 @@ export async function fetchDegaluSekimasStations(): Promise<DegaluSekimasResult>
         isStale: !isFresh,
         googleMapsUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${brand} ${address}`)}`,
         wazeUrl: `https://waze.com/ul?ll=${lat},${lng}&navigate=yes`,
-        appleMapsUrl: `https://maps.apple.com/?q=${encodeURIComponent(`${brand} ${address}`)}&ll=${lat},${lng}`
+        appleMapsUrl: `https://maps.apple.com/?q=${encodeURIComponent(`${brand} ${address}`)}&ll=${lat},${lng}`,
+        previousPrices: Object.keys(previousPrices).length > 0 ? previousPrices : undefined
       });
     }
 

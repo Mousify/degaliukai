@@ -92,10 +92,12 @@ export default function StatistikaPage() {
   const [data, setData] = useState<AggregatedResponse | null>(null);
   const [trends, setTrends] = useState<TrendPoint[]>([]);
   const [euData, setEuData] = useState<EuPricesResponse | null>(null);
+  const [marketPulse, setMarketPulse] = useState<any>(null);
   const [loading, setLoading] = useState(true);
 
   const [selectedFuel, setSelectedFuel] = useState<FuelType>('gasoline_95');
   const [unitMode, setUnitMode] = useState<'liter' | 'tank'>('liter');
+  const [currency, setCurrency] = useState<'EUR' | 'PLN' | 'USD'>('EUR');
   const [networkTab, setNetworkTab] = useState<'fuel' | 'ev'>('fuel');
   const [citySearch, setCitySearch] = useState('');
   const [citySort, setCitySort] = useState<'count' | 'cheapest' | 'expensive'>('count');
@@ -107,25 +109,35 @@ export default function StatistikaPage() {
       fetch('/api/prices').then((r) => r.json()),
       fetch('/api/national-trends').then((r) => r.json()).catch(() => ({ trends: [] })),
       fetch('/api/eu-prices').then((r) => r.json()).catch(() => null),
-    ]).then(([priceData, trendData, euRes]) => {
+      fetch('/api/market-pulse').then((r) => r.json()).catch(() => null),
+    ]).then(([priceData, trendData, euRes, pulseRes]) => {
       setData(priceData);
       setTrends(Array.isArray(trendData) ? trendData : trendData?.trends || []);
       if (euRes && Array.isArray(euRes.countries)) {
         setEuData(euRes);
+      }
+      if (pulseRes?.sources) {
+        setMarketPulse(pulseRes.sources);
       }
       setLoading(false);
     });
   }, []);
 
   const currentFuelMeta = FUEL_OPTIONS.find((f) => f.id === selectedFuel) || FUEL_OPTIONS[0];
+  const FX_RATES: Record<'EUR' | 'PLN' | 'USD', { rate: number; symbol: string }> = {
+    EUR: { rate: 1, symbol: '€' },
+    PLN: { rate: 4.28, symbol: 'zł' },
+    USD: { rate: 1.09, symbol: '$' },
+  };
+  const fx = FX_RATES[currency];
   const tankMultiplier = unitMode === 'tank' ? currentFuelMeta.tankLiters : 1;
   const decimals = unitMode === 'tank' ? 2 : 3;
-  const unitLabel = unitMode === 'tank' ? '€' : '€/L';
+  const unitLabel = unitMode === 'tank' ? fx.symbol : `${fx.symbol}/L`;
 
   const formatVal = (pricePerLiter: number | null | undefined, customTankLiters?: number) => {
     if (pricePerLiter === null || pricePerLiter === undefined) return '—';
     const mult = unitMode === 'tank' ? customTankLiters ?? currentFuelMeta.tankLiters : 1;
-    return `${(pricePerLiter * mult).toFixed(decimals)} ${unitLabel}`;
+    return `${(pricePerLiter * mult * fx.rate).toFixed(decimals)} ${unitLabel}`;
   };
 
   // Separate fuel vs EV stations
@@ -454,8 +466,130 @@ export default function StatistikaPage() {
                     Pilnas {currentFuelMeta.tankLiters} L bakas
                   </button>
                 </div>
+
+                {/* Multi-Currency Switcher (EUR / PLN / USD) */}
+                <div className="flex items-center gap-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-1 rounded-xl shadow-sm">
+                  {(['EUR', 'PLN', 'USD'] as const).map((cur) => (
+                    <button
+                      key={cur}
+                      onClick={() => setCurrency(cur)}
+                      className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                        currency === cur
+                          ? 'bg-emerald-600 text-white shadow-sm'
+                          : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                      }`}
+                    >
+                      {cur}
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
+
+            {/* Live Market Pulse Strip (/api/market-pulse) */}
+            {marketPulse && (marketPulse.degalusekimas || marketPulse.pigiausiaskuras || marketPulse.degalukainosChains) && (
+              <div className="mt-6 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md rounded-2xl border border-slate-200/90 dark:border-slate-800 p-4 shadow-sm space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <div className="flex items-center gap-2 font-bold text-slate-800 dark:text-slate-100">
+                    <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                    <span>Dienos Rinkos Pulsas</span>
+                    {marketPulse.degalusekimas?.priceDate && (
+                      <span className="text-[11px] font-normal text-slate-400">
+                        ({marketPulse.degalusekimas.priceDate})
+                      </span>
+                    )}
+                  </div>
+                  <span className="text-[11px] text-slate-400">
+                    Šaltiniai: DegalųSekimas.lt · PigiausiasKuras.lt · DegalųKainos.lt
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                  {[
+                    {
+                      label: '95 Benzinas',
+                      cur: marketPulse.degalusekimas?.fuel95?.avg ?? marketPulse.pigiausiaskuras?.b95?.avg,
+                      prev: marketPulse.degalusekimas?.previous?.fuel95?.avg,
+                      min: marketPulse.degalusekimas?.fuel95?.min ?? marketPulse.pigiausiaskuras?.b95?.min,
+                      color: 'text-emerald-500',
+                    },
+                    {
+                      label: 'Dyzelinas',
+                      cur: marketPulse.degalusekimas?.diesel?.avg ?? marketPulse.pigiausiaskuras?.diesel?.avg,
+                      prev: marketPulse.degalusekimas?.previous?.diesel?.avg,
+                      min: marketPulse.degalusekimas?.diesel?.min ?? marketPulse.pigiausiaskuras?.diesel?.min,
+                      color: 'text-blue-400',
+                    },
+                    {
+                      label: 'LPG Dujos',
+                      cur: marketPulse.degalusekimas?.lpg?.avg ?? marketPulse.pigiausiaskuras?.lpg?.avg,
+                      prev: marketPulse.degalusekimas?.previous?.lpg?.avg,
+                      min: marketPulse.degalusekimas?.lpg?.min ?? marketPulse.pigiausiaskuras?.lpg?.min,
+                      color: 'text-amber-400',
+                    },
+                    {
+                      label: '98 Benzinas',
+                      cur: marketPulse.pigiausiaskuras?.b98?.avg,
+                      prev: null,
+                      min: marketPulse.pigiausiaskuras?.b98?.min,
+                      color: 'text-purple-400',
+                    },
+                  ].map((item) => {
+                    const delta = item.cur && item.prev ? item.cur - item.prev : null;
+                    return (
+                      <div
+                        key={item.label}
+                        className="rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/70 dark:border-slate-800 px-3 py-2.5"
+                      >
+                        <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                          {item.label}
+                        </div>
+                        <div className="flex items-baseline gap-1.5 mt-0.5">
+                          <span className={`text-base font-black font-mono ${item.color}`}>
+                            {item.cur ? `${(item.cur * fx.rate).toFixed(3)} ${fx.symbol}` : '—'}
+                          </span>
+                          {delta !== null && Math.abs(delta) >= 0.001 && (
+                            <span
+                              className={`text-[10px] font-bold font-mono ${
+                                delta < 0 ? 'text-emerald-500' : 'text-rose-400'
+                              }`}
+                            >
+                              {delta < 0 ? `↓${delta.toFixed(3)}` : `↑+${delta.toFixed(3)}`}
+                            </span>
+                          )}
+                        </div>
+                        {item.min && (
+                          <div className="text-[10px] text-slate-400 mt-0.5 font-mono">
+                            nuo {(item.min * fx.rate).toFixed(3)} {fx.symbol}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {Array.isArray(marketPulse.degalukainosChains) && marketPulse.degalukainosChains.length > 0 && (
+                  <div className="flex items-center gap-2 overflow-x-auto scrollbar-none pt-1">
+                    {marketPulse.degalukainosChains.slice(0, 8).map((c: any) => (
+                      <div
+                        key={c.id || c.slug}
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-50 dark:bg-slate-950/70 border border-slate-200/70 dark:border-slate-800 text-[11px] shrink-0"
+                      >
+                        {c.logo_url && (
+                          <img
+                            src={c.logo_url}
+                            alt={c.name}
+                            className="w-4 h-4 object-contain rounded-sm bg-white/90 p-0.5"
+                          />
+                        )}
+                        <span className="font-semibold text-slate-700 dark:text-slate-200">{c.name}</span>
+                        <span className="text-slate-400 font-mono">{c.stations_count}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
 
             {/* 4 Rich KPI Cards */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-7">

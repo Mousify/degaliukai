@@ -162,20 +162,36 @@ export default function HomePage() {
   const [userCoords, setUserCoords] = useState<{ lat: number; lng: number } | null>(null);
   const [radiusKm, setRadiusKm] = useState<number | null>(null);
 
+  // Loyalty card effective price selector (persisted in localStorage)
+  const [loyaltyCard, setLoyaltyCard] = useState<string>('none');
+
   // Detail Modal
   const [selectedStationId, setSelectedStationId] = useState<string | null>(null);
 
-  // Load Favorites from localStorage on mount
+  // Load Favorites & Loyalty Card from localStorage on mount
   useEffect(() => {
     try {
       const stored = localStorage.getItem('degalai_favorites');
       if (stored) {
         setFavorites(new Set(JSON.parse(stored)));
       }
+      const storedCard = localStorage.getItem('degalai_loyalty_card');
+      if (storedCard) {
+        setLoyaltyCard(storedCard);
+      }
     } catch (e) {
       console.warn('Could not load favorites from localStorage:', e);
     }
   }, []);
+
+  const handleLoyaltyCardChange = (cardId: string) => {
+    setLoyaltyCard(cardId);
+    try {
+      localStorage.setItem('degalai_loyalty_card', cardId);
+    } catch {
+      // ignore storage errors
+    }
+  };
 
   const toggleFavorite = (stationId: string, e?: React.MouseEvent) => {
     if (e) e.stopPropagation();
@@ -527,6 +543,8 @@ export default function HomePage() {
             onAmenityChange={setSelectedAmenity}
             onlyWithPrices={onlyWithPrices}
             onOnlyWithPricesChange={setOnlyWithPrices}
+            loyaltyCard={loyaltyCard}
+            onLoyaltyCardChange={handleLoyaltyCardChange}
           />
 
           {/* Interactive Map (Primary Central Element) or List/Table by ViewMode */}
@@ -582,6 +600,7 @@ export default function HomePage() {
               onSelectStation={(id) => setSelectedStationId(id)}
               onToggleFavorite={toggleFavorite}
               favorites={favorites}
+              loyaltyCard={loyaltyCard}
             />
           )}
         </section>
@@ -626,6 +645,7 @@ export default function HomePage() {
               onSelectStation={(id) => setSelectedStationId(id)}
               onToggleFavorite={toggleFavorite}
               favorites={favorites}
+              loyaltyCard={loyaltyCard}
             />
           </section>
         )}

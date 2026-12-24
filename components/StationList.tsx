@@ -19,6 +19,7 @@ import {
   Droplets
 } from 'lucide-react';
 import { formatPrice, formatPriceDiff, formatRelativeTimeLt, getBrandStyle } from '@/lib/utils';
+import { getCardDiscount } from '@/lib/loyalty-cards';
 
 interface StationListProps {
   stations: Station[];
@@ -27,6 +28,7 @@ interface StationListProps {
   onSelectStation: (stationId: string) => void;
   favorites?: Set<string>;
   onToggleFavorite?: (stationId: string, e: React.MouseEvent) => void;
+  loyaltyCard?: string;
 }
 
 export function StationList({
@@ -35,7 +37,8 @@ export function StationList({
   nationalAvgPrice,
   onSelectStation,
   favorites = new Set(),
-  onToggleFavorite
+  onToggleFavorite,
+  loyaltyCard = 'none'
 }: StationListProps) {
   if (stations.length === 0) {
     return (
@@ -58,7 +61,11 @@ export function StationList({
       {stations.map((station) => {
         const brandStyle = getBrandStyle(station.brand);
         const fuelEntry = station.prices[selectedFuel];
-        const price = fuelEntry?.price;
+        const rawPrice = fuelEntry?.price;
+        const cardDiscount = rawPrice ? getCardDiscount(station.brand, selectedFuel, loyaltyCard) : 0;
+        const price = rawPrice !== undefined ? Math.max(0.2, rawPrice - cardDiscount) : undefined;
+        const prevPrice = station.previousPrices?.[selectedFuel];
+        const dayDelta = rawPrice !== undefined && prevPrice !== undefined ? rawPrice - prevPrice : undefined;
         const diff = price ? price - nationalAvgPrice : undefined;
         const diffFormatted = formatPriceDiff(diff);
         const isCheapestInSelection = fuelEntry?.isLowest;
@@ -134,6 +141,24 @@ export function StationList({
                 <span className="truncate">{station.address}, {station.city}</span>
               </div>
 
+              {(station.rating || station.hours) && (
+                <div className="flex items-center gap-2 mt-1.5 text-[11px] text-slate-500 dark:text-slate-400">
+                  {station.rating && (
+                    <span className="inline-flex items-center gap-1 text-amber-500 font-bold">
+                      <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
+                      {station.rating.toFixed(1)}
+                      {station.reviews ? <span className="text-slate-400 font-normal">({station.reviews})</span> : null}
+                    </span>
+                  )}
+                  {station.hours && (
+                    <span className="inline-flex items-center gap-1 truncate">
+                      <Clock className="w-3 h-3 text-slate-400 shrink-0" />
+                      {station.hours}
+                    </span>
+                  )}
+                </div>
+              )}
+
               {/* Amenities Badges Row (Idea 6) */}
               {station.amenities && station.amenities.length > 0 && (
                 <div className="flex items-center gap-1 mt-2 text-slate-400 text-xs">
@@ -154,14 +179,29 @@ export function StationList({
                   <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
                     {selectedFuel === 'ev' ? 'Kaina už kWh' : 'Kaina už litrą'}
                   </div>
-                  <div className="flex items-baseline gap-1.5 mt-0.5">
+                  <div className="flex items-baseline gap-1.5 mt-0.5 flex-wrap">
                     <span className="text-2xl font-black tracking-tight text-slate-900 dark:text-white font-mono">
                       {price ? price.toFixed(3) : '—'}
                     </span>
                     <span className="text-xs font-semibold text-slate-500">
                       {selectedFuel === 'ev' ? '€/kWh' : '€/L'}
                     </span>
+                    {cardDiscount > 0 && rawPrice !== undefined && (
+                      <span className="text-[11px] font-mono text-slate-400 line-through">
+                        {rawPrice.toFixed(3)}
+                      </span>
+                    )}
+                    {cardDiscount > 0 && (
+                      <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-300">
+                        su kortele
+                      </span>
+                    )}
                   </div>
+                  {dayDelta !== undefined && Math.abs(dayDelta) >= 0.001 && (
+                    <div className={`text-[10px] font-bold font-mono mt-0.5 ${dayDelta < 0 ? 'text-emerald-500' : 'text-rose-400'}`}>
+                      {dayDelta < 0 ? `↓ ${dayDelta.toFixed(3)} €` : `↑ +${dayDelta.toFixed(3)} €`} per 24 val.
+                    </div>
+                  )}
                 </div>
 
                 {/* Diff vs National Average & Confidence */}
@@ -215,10 +255,17 @@ export function StationList({
 
               {/* Bottom Freshness & Action */}
               <div className="flex items-center justify-between mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-800/80 text-[11px] text-slate-400">
-                <span className="flex items-center gap-1">
-                  <Clock className="w-3 h-3 text-slate-400" />
-                  {formatRelativeTimeLt(station.lastUpdated)}
-                </span>
+                <div className="flex items-center gap-2">
+                  <span className="flex items-center gap-1">
+                    <Clock className="w-3 h-3 text-slate-400" />
+                    {formatRelativeTimeLt(station.lastUpdated)}
+                  </span>
+                  {station.sourcesReported && station.sourcesReported.length > 1 && (
+                    <span className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+                      {station.sourcesReported.length} šalt.
+                    </span>
+                  )}
+                </div>
 
                 <span className="flex items-center gap-1 font-semibold text-emerald-600 dark:text-emerald-400 group-hover:translate-x-0.5 transition-transform">
                   Grafikas & info

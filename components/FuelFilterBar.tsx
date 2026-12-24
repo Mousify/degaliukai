@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { FuelType } from '@/lib/types';
+import { LOYALTY_CARDS, QUICK_CITIES } from '@/lib/loyalty-cards';
 import {
   Search,
   Navigation,
@@ -60,6 +61,10 @@ interface FuelFilterBarProps {
   // Idea 9: Only with Prices toggle
   onlyWithPrices?: boolean;
   onOnlyWithPricesChange?: (val: boolean) => void;
+
+  // Loyalty card effective price toggle
+  loyaltyCard?: string;
+  onLoyaltyCardChange?: (cardId: string) => void;
 }
 
 export function FuelFilterBar({
@@ -88,7 +93,9 @@ export function FuelFilterBar({
   selectedAmenity = 'all',
   onAmenityChange,
   onlyWithPrices = false,
-  onOnlyWithPricesChange
+  onOnlyWithPricesChange,
+  loyaltyCard = 'none',
+  onLoyaltyCardChange
 }: FuelFilterBarProps) {
   const [isFilterDrawerOpen, setIsFilterDrawerOpen] = useState(false);
 
@@ -275,6 +282,51 @@ export function FuelFilterBar({
             </button>
           );
         })}
+      </div>
+
+      {/* 2b. Quick City Chips & Loyalty Card Effective Price Selector */}
+      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+        <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none pb-0.5">
+          <span className="text-slate-400 font-semibold shrink-0 mr-0.5">Miestai:</span>
+          {QUICK_CITIES.map((city) => {
+            const active = selectedCity === city;
+            return (
+              <button
+                key={city}
+                onClick={() => onCityChange(active ? 'all' : city)}
+                className={`px-2.5 py-1 rounded-lg font-semibold border transition-all whitespace-nowrap ${
+                  active
+                    ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/40'
+                    : 'bg-white/70 dark:bg-slate-900/70 text-slate-600 dark:text-slate-400 border-slate-200/80 dark:border-slate-800 hover:text-slate-900 dark:hover:text-white'
+                }`}
+              >
+                {city}
+              </button>
+            );
+          })}
+        </div>
+
+        {onLoyaltyCardChange && selectedFuel !== 'ev' && (
+          <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none">
+            <span className="text-slate-400 font-semibold shrink-0">Kortelė:</span>
+            <select
+              value={loyaltyCard}
+              onChange={(e) => onLoyaltyCardChange(e.target.value)}
+              className={`px-2.5 py-1 rounded-lg font-semibold border text-[11px] focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-all ${
+                loyaltyCard !== 'none'
+                  ? 'bg-amber-500/15 text-amber-600 dark:text-amber-300 border-amber-500/40'
+                  : 'bg-white/70 dark:bg-slate-900/70 text-slate-600 dark:text-slate-300 border-slate-200/80 dark:border-slate-800'
+              }`}
+              title="Pritaikyti lojalumo kortelės bazinę nuolaidą degalinių kainoms"
+            >
+              {LOYALTY_CARDS.map((card) => (
+                <option key={card.id} value={card.id}>
+                  {card.label}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
       </div>
 
       {/* 3. Expandable Secondary Filters Drawer */}

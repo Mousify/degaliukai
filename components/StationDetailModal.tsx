@@ -151,7 +151,7 @@ export function StationDetailModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200"
+      className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-5 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200"
       onClick={onClose}
     >
       <div
@@ -189,6 +189,63 @@ export function StationDetailModal({
                     <MapPin className="w-4 h-4 text-emerald-500 shrink-0" />
                     <span>{station.address}, {station.city} ({station.county})</span>
                   </div>
+
+                  {(station.rating || station.hours) && (
+                    <div className="flex flex-wrap items-center gap-2 mt-2 text-xs">
+                      {station.rating && (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 font-bold border border-amber-500/20">
+                          <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
+                          {station.rating.toFixed(1)}
+                          {station.reviews ? <span className="font-normal opacity-80">({station.reviews} atsiliep.)</span> : null}
+                        </span>
+                      )}
+                      {station.hours && (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-medium">
+                          <Clock className="w-3.5 h-3.5 text-slate-400" />
+                          {station.hours}
+                        </span>
+                      )}
+                    </div>
+                  )}
+
+                  {/* Quick "Worth the Detour?" 50L savings calculator */}
+                  {(() => {
+                    const p95 = station.prices.gasoline_95?.price;
+                    const pD = station.prices.diesel?.price;
+                    const avg95 = nationalAverages?.gasoline_95?.price;
+                    const avgD = nationalAverages?.diesel?.price;
+                    const diff95 = p95 && avg95 ? avg95 - p95 : null;
+                    const diffD = pD && avgD ? avgD - pD : null;
+                    const best =
+                      diff95 !== null && (diffD === null || diff95 >= diffD)
+                        ? { label: '95 benzino', save: diff95 * 50 }
+                        : diffD !== null
+                        ? { label: 'dyzelino', save: diffD * 50 }
+                        : null;
+                    if (!best || Math.abs(best.save) < 0.25) return null;
+                    const isSaving = best.save > 0;
+                    const detourCost = station.distanceKm ? station.distanceKm * 0.14 : 0;
+                    return (
+                      <div
+                        className={`mt-2.5 inline-flex flex-wrap items-center gap-1.5 px-2.5 py-1 rounded-xl text-[11px] font-semibold border ${
+                          isSaving
+                            ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/20'
+                            : 'bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/20'
+                        }`}
+                      >
+                        <span>
+                          {isSaving
+                            ? `Pilant 50 L ${best.label} sutaupysite ~${best.save.toFixed(2)} € vs LT vidurkį`
+                            : `Pilant 50 L ${best.label} sumokėsite ~${Math.abs(best.save).toFixed(2)} € daugiau vs vidurkį`}
+                        </span>
+                        {isSaving && station.distanceKm !== undefined && station.distanceKm > 0.2 && (
+                          <span className="opacity-80">
+                            · kelionė ~{detourCost.toFixed(2)} € ({station.distanceKm} km)
+                          </span>
+                        )}
+                      </div>
+                    );
+                  })()}
                 </div>
 
                 <div className="flex items-center gap-2">

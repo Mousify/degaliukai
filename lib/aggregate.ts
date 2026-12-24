@@ -500,6 +500,50 @@ export async function aggregateFuelData(forceRefresh = false): Promise<Aggregate
     }
   }
 
+  // 2b. Enrich stations with ratings/hours from PigiausiasKuras.lt & previousPrices from DegalųSekimas.lt
+  if (pigiausiasKurasRes.stations && pigiausiasKurasRes.stations.length > 0) {
+    for (const s of pigiausiasKurasRes.stations) {
+      let existingMatch: Station | undefined;
+      for (const existing of stationMap.values()) {
+        if (isSameStation(existing, s)) {
+          existingMatch = existing;
+          break;
+        }
+      }
+      if (existingMatch) {
+        if (!existingMatch.sourcesReported.includes('PigiausiasKuras.lt')) {
+          existingMatch.sourcesReported.push('PigiausiasKuras.lt');
+        }
+        if (s.rating && !existingMatch.rating) existingMatch.rating = s.rating;
+        if (s.reviews && !existingMatch.reviews) existingMatch.reviews = s.reviews;
+        if (s.hours && !existingMatch.hours) existingMatch.hours = s.hours;
+        if (s.amenities.includes('24_hours') && !existingMatch.amenities.includes('24_hours')) {
+          existingMatch.amenities.push('24_hours');
+        }
+      }
+    }
+  }
+
+  if (degaluSekimasRes.stations && degaluSekimasRes.stations.length > 0) {
+    for (const s of degaluSekimasRes.stations) {
+      let existingMatch: Station | undefined;
+      for (const existing of stationMap.values()) {
+        if (isSameStation(existing, s)) {
+          existingMatch = existing;
+          break;
+        }
+      }
+      if (existingMatch) {
+        if (!existingMatch.sourcesReported.includes('DegalųSekimas.lt')) {
+          existingMatch.sourcesReported.push('DegalųSekimas.lt');
+        }
+        if (s.previousPrices) {
+          existingMatch.previousPrices = { ...(existingMatch.previousPrices || {}), ...s.previousPrices };
+        }
+      }
+    }
+  }
+
   // 2. Merge seed stations if not already present or to enrich amenities
   const seedStations = generateSeedStations(fetchedAtIso);
   for (const seed of seedStations) {
